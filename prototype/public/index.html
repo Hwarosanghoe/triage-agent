@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="버그 리포트의 분류, 우선순위와 담당 팀 제안을 검토하는 트리아지 데모">
+  <title>트리아지 콘솔</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>트리아지 콘솔</div>
+      <span class="top-context">KUBERNETES · LOCAL DEMO</span>
+      <button id="brief-button" class="button quiet" type="button">아침 브리핑</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">ISSUE TRIAGE</p>
+        <h1>리포트 검토</h1>
+        <p class="subtitle">새 리포트의 분류, 중복 후보와 담당 팀 제안을 확인하세요.</p>
+      </div>
+      <button id="new-button" class="button primary" type="button">＋ 새 리포트</button>
+    </section>
+    <section id="metrics" class="metrics" aria-label="검토 현황"></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="workspace" aria-label="리포트 작업 영역">
+      <aside class="inbox" aria-labelledby="inbox-title">
+        <div class="inbox-header"><h2 id="inbox-title">접수함</h2><span>오래된 순</span></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="제목 또는 번호 검색" aria-label="제목 또는 번호 검색"></label>
+        <div class="filters" id="filters" aria-label="리포트 상태 필터"></div>
+        <ul id="report-list" class="report-list" aria-label="리포트 목록"></ul>
+      </aside>
+      <article id="detail" class="detail" aria-label="선택한 리포트">
+        <p class="empty">리포트를 불러오는 중입니다.</p>
+      </article>
+    </section>
+    <footer class="footer"><span>내부 검토 기록 · 실제 저장소 연동 없음</span><a href="https://www.kubernetes.dev/docs/guide/issue-triage/" target="_blank" rel="noopener noreferrer">Kubernetes 트리아지 가이드 ↗</a></footer>
+  </main>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form">
+      <div class="dialog-header"><div><h2 id="new-title">새 리포트</h2><p>접수하면 민감정보를 가린 뒤 검토 제안을 생성합니다.</p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <label>제목<input name="title" required maxlength="180" placeholder="어떤 문제가 발생했나요?"></label>
+      <label>본문<textarea name="body" required maxlength="10000" rows="7" placeholder="발생 환경, 재현 절차, 기대 결과와 실제 결과"></textarea></label>
+      <label>작성 시각 <span class="muted">선택 · 접수 화면을 연 시각으로 표시됩니다</span><input name="createdAt" type="datetime-local"></label>
+      <p id="new-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>취소</button><button class="button primary" type="submit">리포트 접수</button></div>
+    </form>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <form id="review-form">
+      <div class="dialog-header"><div><h2 id="review-title">제안 검토</h2><p id="review-subtitle"></p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <div id="review-fields"></div>
+      <label>검토 메모 <span class="muted">선택</span><textarea name="note" rows="2" maxlength="300" placeholder="검토한 내용을 간단히 남길 수 있어요"></textarea></label>
+      <p id="review-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>취소</button><button class="button primary" id="review-submit" type="submit"></button></div>
+    </form>
+  </dialog>
+  <dialog id="brief-dialog" aria-labelledby="brief-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><h2 id="brief-title">아침 트리아지 브리핑</h2><p>최근 08:30 마감 기준 · Asia/Seoul</p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <pre id="brief-content" class="brief-content" aria-live="polite"></pre>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>닫기</button><button id="brief-copy" class="button primary" type="button">브리핑 복사</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

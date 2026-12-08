@@ -1,0 +1,19 @@
+# 비밀값
+.env
+
+# 수집 원본
+data/raw/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# 로컬 상태
+tracker/*.db
+prototype/.triage-data/
+
+# 개인 도구 설정 (대회 기록용 훅)
+.codex/
+gachon-codex-hook.cjs
