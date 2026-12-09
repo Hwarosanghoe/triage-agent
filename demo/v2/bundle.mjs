@@ -17,16 +17,23 @@ export const CATEGORIES = { incident: '장애·버그', request: '일반 문의�
 export const CLUSTER_TYPES = { incident: '장애 묶음', campaign: '어뷰징 캠페인 묶음', repeat: '반복 문의 묶음' };
 export const QUEUES = { incident: 'Technical Support', request: 'Customer Service', spam: 'Abuse Filter', billing: 'Billing and Payments' };
 export const KINDS = {
-  contact: '연락처', link: '링크', referral: '추천 코드', order: '주문 번호', id: 'ID',
-  error_code: '오류 코드', version: '버전', event_code: '공식 이벤트 코드',
+  contact: '연락처', link: '링크', referral_code: '추천 코드', order_no: '주문 번호', uncertain: 'ID',
+  error_code: '오류 코드', version: '버전', event_code: '공식 이벤트 코드', official: '공식 연락처',
 };
 const clusterTypeOf = { incident: 'incident', spam: 'campaign', request: 'repeat' };
 const categoryOf = { incident: 'incident', campaign: 'spam', repeat: 'request' };
 
 // 정상 이용자가 함께 쓰는 공식 이벤트 코드 (허용 목록). 이것만으로는 캠페인으로 묶지 않습니다.
 export const ALLOWED_EVENT_CODES = ['WINTER2026', 'HELLO2026'];
+// 회사 공식 연락처·도메인 (허용 목록, 본 구현은 agent/allowlist.json). 원문 유지, 캠페인 근거로 쓰지 않습니다.
+export const OFFICIAL_CONTACTS = ['help@hwaro.example', 'support@hwaro.example', '1588-0000'];
+export const OFFICIAL_DOMAINS = ['hwaro.example', 'support.hwaro.example', 'status.hwaro.example'];
+const escapeRe = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const OFFICIAL_PATTERN = new RegExp(
+  '(?<![\\w.@-])(?:' + OFFICIAL_CONTACTS.map(value => escapeRe(value).replace(/-/g, '[\\s-]?')).join('|') +
+  '|(?:https?:\\/\\/)?(?:[a-z0-9-]+\\.)*(?:' + OFFICIAL_DOMAINS.map(escapeRe).join('|') + ')(?:\\/[^\\s)\\]]*)?)(?![\\w-]|\\.\\w)', 'gi');
 // 캠페인 판단에 쓰는 흔적 종류 (허용 목록 흔적은 제외)
-const CAMPAIGN_KINDS = new Set(['contact', 'link', 'referral']);
+const CAMPAIGN_KINDS = new Set(['contact', 'link', 'referral_code']);
 
 // ── 1. 정규화 (규칙만) ──
 const VARIANTS = [
@@ -88,23 +95,24 @@ export function scrub(text, key, markers = []) {
   out = out.replace(/\bERR-\d{3,6}\b/g, match => keep('error_code', match));
   out = out.replace(/\bv?\d+\.\d+(?:\.\d+)?\b/g, match => keep('version', match));
   out = out.replace(new RegExp('\\b(?:' + ALLOWED_EVENT_CODES.join('|') + ')\\b', 'g'), match => keep('event_code', match));
+  out = out.replace(OFFICIAL_PATTERN, match => keep('official', match));
   // 가명 처리 (넉넉하게)
   out = out.replace(/[\w.+-]+@[A-Za-z\d-]+(?:\.[A-Za-z\d-]+)+/g, match => hide('contact', match.toLowerCase()));
   out = out.replace(/\b(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|net|org|io|kr|ly|me|xyz|top|link|co)(?:\/[^\s)\]]*)?/gi,
     match => hide('link', match.toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '')));
   out = out.replace(/\b(?:ORD|ORDER)[-#: ]?\d{4,}\b|주문\s*번호\s*[:：]?\s*\d{4,}|\border\s*(?:no\.?|number|#)\s*[:：]?\s*\d{4,}/gi,
-    match => hide('order', match.replace(/\D/g, '')));
+    match => hide('order_no', match.replace(/\D/g, '')));
   out = out.replace(/(?<![\w-])\+?\d[\d\s().-]{7,}\d(?![\w-])/g, match => {
     const digits = match.replace(/\D/g, '');
     return digits.length >= 9 ? hide('contact', digits) : match;
   });
   out = out.replace(/(카톡|whatsapp|telegram|line)(\s*(?:id|아이디)?\s*[:：]?\s*)(@?[a-z0-9][a-z0-9_.]{2,})/gi,
     (_, service, gap, id) => service + gap + hide('contact', service.toLowerCase() + ':' + id.replace(/^@/, '').toLowerCase()));
-  out = out.replace(/\bREF-[A-Z0-9]{4,8}\b/g, match => hide('referral', match));
-  out = out.replace(/((?:코드|code)\s*[:：]?\s*)([A-Z0-9]{5,12})\b/g, (_, prefix, code) => prefix + hide('referral', code));
+  out = out.replace(/\bREF-[A-Z0-9]{4,8}\b/g, match => hide('referral_code', match));
+  out = out.replace(/((?:코드|code)\s*[:：]?\s*)([A-Z0-9]{5,12})\b/g, (_, prefix, code) => prefix + hide('referral_code', code));
   // ID처럼 생긴 불확실한 토큰: 숫자가 섞인 8자 이상 토큰, 6자 이상 숫자
   out = out.replace(/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{8,}\b|\b\d{6,}\b/g,
-    match => /^\d{4}-\d{2}-\d{2}$/.test(match) ? match : hide('id', match));
+    match => /^\d{4}-\d{2}-\d{2}$/.test(match) ? match : hide('uncertain', match));
   out = out.replace(/\u0000(\d+)\u0000/g, (_, index) => kept[Number(index)]);
   return { text: out, markers, secrets };
 }

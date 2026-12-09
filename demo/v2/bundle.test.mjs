@@ -94,6 +94,30 @@ test('허용 목록 코드만 공유한 정상 문의는 캠페인이 되지 않
   assert.equal(lone.clusterId, null);
 });
 
+test('공식 고객센터 주소를 쓴 정상 문의 여러 건은 묶이지 않는다', () => {
+  const base = cutoff(Date.now()) - 9 * 3600000;
+  const state = { tickets: [], clusters: [], nextTicket: 1, nextCluster: 1, posts: indexPosts([], KEY) };
+  const inputs = [
+    ['다크 모드 설정 위치', '앱에서 다크 모드는 어디서 켜나요? help@hwaro.example 로도 문의 남겼습니다.'],
+    ['알림 소리 변경', '알림 소리를 바꾸고 싶어요. help@hwaro.example, 1588-0000 둘 다 연락해 봤어요.'],
+    ['프로필 사진 크기', '프로필 사진 권장 크기가 궁금합니다. https://support.hwaro.example/faq 에는 안 나와 있네요.'],
+    ['언어 설정 문의', '영어로 바꾸는 방법 알려 주세요. help@hwaro.example 메일과 1588 0000 전화 모두 해 봤어요.'],
+  ];
+  inputs.forEach(([subject, body], index) =>
+    ingest(state, { subject, body, createdAt: new Date(base + index * 600000).toISOString() }, KEY));
+  assert.equal(state.tickets.length, 4);
+  for (const ticket of state.tickets) {
+    assert.ok(ticket.markers.some(marker => marker.kind === 'official'), ticket.subject);
+    assert.ok(ticket.markers.every(marker => marker.kind !== 'contact' && marker.kind !== 'link'), ticket.subject);
+    assert.notEqual(ticket.category, 'spam');
+    assert.equal(ticket.clusterId, null, ticket.subject);
+  }
+  assert.equal(state.clusters.length, 0);
+  // 비슷하게 생긴 다른 도메인은 공식으로 보지 않는다
+  const fake = preprocess({ subject: '', body: 'hwaro.example.evil.com/login 으로 접속하세요' }, KEY);
+  assert.ok(fake.markers.some(marker => marker.kind === 'link'));
+});
+
 test('우선순위 규칙', () => {
   assert.equal(priorityFor('incident', 10), 'high');
   assert.equal(priorityFor('incident', 9), 'medium');

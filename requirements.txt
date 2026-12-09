@@ -1,4 +1,4 @@
 langgraph
+google-genai
 python-dotenv
-requests
 pytest
