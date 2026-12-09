@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/golden/**)",
+      "Read(./data/handmade/golden/**)",
+      "Edit(./data/golden/**)",
+      "Edit(./data/handmade/golden/**)",
+      "Write(./data/golden/**)",
+      "Write(./data/handmade/golden/**)",
+      "Bash(cat data/golden/*)",
+      "Bash(cat data/handmade/golden/*)",
+      "Bash(head data/golden/*)",
+      "Bash(head data/handmade/golden/*)",
+      "Bash(less data/golden/*)",
+      "Bash(less data/handmade/golden/*)",
+      "Bash(Get-Content data/golden/*)",
+      "Bash(Get-Content data/handmade/golden/*)"
+    ]
+  }
+}

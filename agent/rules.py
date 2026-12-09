@@ -104,3 +104,68 @@ def cluster_priority(cluster_type: str, size: int) -> str:
 
 
 SINGLE_PRIORITY = {"incident": "medium", "request": "low", "spam": "medium", "billing": "medium", "security": "high"}
+
+
+# ── 결제·보안 키워드 규칙과 개별 처리 경로 (README 4절) ──
+# 키워드 규칙은 AI 분류와 **별도로** 돌고, 둘 중 하나라도 걸리면 해당 경로로 보냅니다.
+# 판단 순서: 보안이 결제보다 먼저. 보안에 걸리면 결제 규칙에 걸려도 security_review로 보내고 결제 표시는 남깁니다.
+# (피싱은 "카드 정보를 다시 입력하세요"처럼 결제 단어를 쓰는 경우가 많아, 결제를 먼저 보면 보안 경로로 가지 못함)
+
+BILLING_PATTERN = re.compile(
+    r"환불|결제|청구|카드|영수증|이중\s*결제|두\s*번\s*(?:결제|빠져|나갔)|구독\s*(?:해지|취소)|요금|"
+    r"계정\s*(?:정지|도용|해킹|삭제|탈퇴|잠김|복구)|"
+    r"\brefund|\bcharg(?:e|ed|es|ing)\b|\bbilling\b|\binvoice|\bpayment|\bsubscription|\breceipt|"
+    r"\baccount\s+(?:suspended|hacked|locked|deleted|banned|recovery)",
+    re.I,
+)
+
+SECURITY_PATTERN = re.compile(
+    r"피싱|사칭|비밀번호.{0,12}(?:입력|확인|인증)|(?:계좌|카드)\s*(?:정보|번호).{0,12}(?:입력|확인|인증)|"
+    r"본인\s*인증.{0,12}(?:링크|접속)|"
+    r"\bphishing|\bimpersonat|verify\s+your\s+(?:password|account|identity|card)|"
+    r"(?:re-?enter|confirm|update)\s+your\s+(?:password|card|bank|payment)\s*(?:details|information|info)?|"
+    r"log\s?in\s+(?:at|here)\b.{0,40}(?:password|username)",
+    re.I,
+)
+
+
+def billing_rule(text: str) -> bool:
+    return bool(BILLING_PATTERN.search(text))
+
+
+def security_rule(text: str) -> bool:
+    return bool(SECURITY_PATTERN.search(text))
+
+
+SECURITY_CLAUSES = frozenset({"P3.1"})
+
+
+@dataclass(frozen=True)
+class SingleRoute:
+    """개별 처리 경로. route가 None이면 묶음 후보 검색으로 갑니다."""
+    route: str | None          # "security_review" | "single_review" | None
+    billing: bool              # 결제 표시 (보안 경로로 가도 남김)
+    reasons: tuple[str, ...]
+
+
+def single_route(text: str, ai_category: str | None, ai_clause: str | None) -> SingleRoute:
+    """규칙과 AI 분류를 합쳐 개별 처리 경로를 정합니다. AI 출력으로 규칙을 끌 수 없습니다."""
+    reasons = []
+    sec_rule = security_rule(text)
+    sec_ai = ai_category == "security" or ai_clause in SECURITY_CLAUSES
+    bill_rule = billing_rule(text)
+    bill_ai = ai_category == "billing"
+    if sec_rule:
+        reasons.append("보안 키워드 규칙")
+    if sec_ai:
+        reasons.append("AI 분류: 보안" + (f" ({ai_clause})" if ai_clause else ""))
+    if bill_rule:
+        reasons.append("결제 키워드 규칙")
+    if bill_ai:
+        reasons.append("AI 분류: 결제·계정")
+    billing = bill_rule or bill_ai
+    if sec_rule or sec_ai:
+        return SingleRoute("security_review", billing, tuple(reasons))
+    if billing:
+        return SingleRoute("single_review", True, tuple(reasons))
+    return SingleRoute(None, False, tuple(reasons))

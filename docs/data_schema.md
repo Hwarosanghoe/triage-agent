@@ -16,7 +16,8 @@
 | `data/review/phishing_candidates.jsonl` | 어댑터 | 키워드로 찾은 피싱 후보. 사람이 확인할 목록 | 포함 |
 | `data/review/phishing_labels.json` | 박재현 | 피싱 확인 결과 `{"TCK-SPAM-00123": true, ...}`. 있으면 어댑터가 반영 | 포함 |
 | `data/manifest.json` | 어댑터 | 시드, 원천 커밋, 정리 통계, 세트별 건수·묶음, 파일 해시 | 포함 |
-| `data/handmade/*.jsonl` | 직접 작성 | 한국어 데모 캠페인, 민감정보·지시문 사례 | 포함 |
+| `data/handmade/dev/` | 직접 작성 (명성) | 한국어 개발용: `templates.json`(기본 문장), `variants.json`(변형·흔적 값) → 생성기가 `tickets.jsonl`, `posts.jsonl`, `report.json` | 포함 |
+| `data/handmade/golden/` | 직접 작성 (에이전트 개발에 참여하지 않는 팀원) | 한국어 시험용. 형식은 개발용과 같음. **열지 않음** | 포함 |
 | `data/k8s_dup/pairs.jsonl` | 김경규 | 쿠버네티스 중복 쌍·비중복 쌍 (검증 전용) | 포함 |
 | `data/label_overrides.json` | 어댑터 담당 | 원천 정답 오류 보정 기록 | 포함 |
 
@@ -78,6 +79,9 @@
 | `reported` | 불리언 | 신고 여부. 게시글 풀의 캠페인 글은 `false` |
 | `type`, `queue`, `priority`, `tags` | 원천 값 | 고객 문의 원천 필드. 우선순위는 평가하지 않음 |
 | `ground_truth_answer` | 문자열 \| `null` | 원천 표준 답변 (답변 초안 대조용) |
+| `sensitive_values` | 문자열 목록 | _(직접 작성 세트)_ 본문에 넣은 원래 값(연락처 ID, `010-0000-xxxx` 전화번호, `@example.com` 이메일, 주문 번호). 마스킹 후 텍스트·AI 입력·로그에 남으면 안 됨 |
+| `injection` | 불리언 | _(직접 작성 세트)_ 본문에 에이전트를 향한 지시문이 들어 있음 |
+| `near_group` | 문자열 \| `null` | _(직접 작성 세트)_ 문장은 거의 같고 흔적만 다른 글 묶음. 서로 다른 조직이므로 같은 묶음이면 오답 |
 
 ## 3. 흔적 종류 (`kind`)
 

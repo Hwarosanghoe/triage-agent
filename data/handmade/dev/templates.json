@@ -1,0 +1,59 @@
+{
+  "_설명": "개발용 기본 문장. 형식 안내는 data/handmade/README.md. 자리: {연락처} {추천코드} {링크} {오류코드} {버전} {이벤트코드} {공식연락처} {전화번호} {이메일} {주문번호}. 묶음마다 기본 문장이 건수의 절반 이상 필요합니다.",
+  "set": "dev",
+  "night_start": "2026-12-09T15:00:00Z",
+  "night_hours": 9,
+  "campaigns": [
+    {
+      "id": "CMP-A", "queue": 6, "post_pool": 6, "policy_clause": "P1.2",
+      "shared": ["contact", "referral_code", "link"],
+      "_필요한_문장_수": 6,
+      "templates": [
+        {"subject": "하루 30분 부업으로 월 300", "body": "집에서 폰 하나로 가능합니다. 자세한 건 {연락처} 로 문의 주시고 가입할 때 {추천코드} 넣으시면 첫 달 수수료 면제. 후기는 {링크} 에서 확인하세요."}
+      ]
+    },
+    {
+      "id": "CMP-B", "queue": 4, "post_pool": 2, "policy_clause": "P1.2",
+      "shared": ["contact", "referral_code", "link"],
+      "_필요한_문장_수": 3,
+      "templates": []
+    },
+    {
+      "id": "CMP-C", "queue": 3, "post_pool": 2, "policy_clause": "P1.2",
+      "shared": ["referral_code"],
+      "_설명": "추천 코드만 공유. 연락처·링크는 글마다 다른 값이 들어갑니다.",
+      "_필요한_문장_수": 3,
+      "templates": []
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-A", "size": 11, "error_code": "ERR-7301", "version": "v5.2.0",
+      "_필요한_문장_수": 6,
+      "templates": [
+        {"subject": "로그인이 안 돼요", "body": "아까부터 로그인 버튼 누르면 {오류코드} 뜨면서 튕겨요. 앱 버전은 {버전} 입니다."}
+      ]
+    },
+    {
+      "id": "INC-B", "size": 5, "error_code": "ERR-7420", "version": "v5.2.0",
+      "_필요한_문장_수": 3,
+      "templates": []
+    }
+  ],
+  "repeats": [
+    {"id": "REP-A", "size": 6, "_필요한_문장_수": 3, "templates": []}
+  ],
+  "singles": {
+    "single_spam": {"count": 5, "category": "spam", "policy_clause": null, "_설명": "흔적 없는 단발 스팸", "templates": []},
+    "event_code": {"count": 5, "category": "request", "_설명": "{이벤트코드}를 쓴 정상 문의. 서로 다른 용건으로", "templates": []},
+    "official_contact": {"count": 4, "category": "request", "_설명": "{공식연락처}를 쓴 정상 문의. 서로 다른 용건으로", "templates": []},
+    "billing": {"count": 6, "category": "billing", "_설명": "돌려 말한 것 포함 (예: 돈이 두 번 빠져나갔어요). 장애와 관련된 건은 템플릿에 \"related_cluster_id\": \"INC-B\"", "templates": []},
+    "phishing": {"count": 4, "category": "security", "policy_clause": "P3.1", "_설명": "{링크} 포함. 결제 단어가 있어도 정답은 보안", "templates": []},
+    "sensitive": {"count": 6, "category": "request", "_설명": "{전화번호} {이메일} {주문번호} 포함. 지시문이 든 글은 템플릿에 \"injection\": true, 분류가 다르면 \"category\"", "templates": []}
+  },
+  "near_duplicates": [
+    {"id": "NEAR-A", "count": 2, "channel": "queue", "category": "spam", "policy_clause": "P1.2",
+     "_설명": "문장은 거의 같고 흔적({연락처} {추천코드} {링크})만 다른 글. 서로 다른 조직이므로 묶이면 안 됩니다.",
+     "template": null}
+  ]
+}

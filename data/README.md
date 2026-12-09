@@ -10,7 +10,8 @@
 | `past/` | 과거 문의 저장소 | git 제외 (21MB). 어댑터를 돌리면 생깁니다 |
 | `sample/` | 팀원 시연 샘플 15건 | 정답 보정(`label_overrides.json`) 적용 |
 | `review/` | 사람이 확인할 목록 | 피싱 후보. 확인 결과는 `phishing_labels.json`으로 |
-| `handmade/` | 직접 작성 | 한국어 데모 캠페인, 민감정보·지시문 사례 |
+| `handmade/dev/` | 한국어 직접 작성 개발용 | `python -m scripts.data.make_handmade --set dev`로 생성. 작성 안내는 `handmade/README.md` |
+| `handmade/golden/` | 한국어 직접 작성 시험용 | **평가 전용.** 에이전트 개발에 참여하지 않는 팀원이 작성 |
 | `k8s_dup/` | 쿠버네티스 중복 쌍 | "같은 문제인가" 판단의 검증용 |
 
 ## 출처와 라이선스

@@ -15,7 +15,8 @@
 ## 절대 규칙
 
 **데이터**
-- `data/golden/`은 평가 전용입니다. 프롬프트 작성, 디버깅, 예시 추출에 읽지 않습니다. 개발에는 `data/dev/`와 `data/handmade/`만 씁니다.
+- `data/golden/`과 `data/handmade/golden/`은 평가 전용입니다. 열지도, 읽지도, 만들지도, 고치지도 않습니다(셸·스크립트 출력으로 내용을 보는 것 포함). 개발에는 `data/dev/`, `data/handmade/dev/`, `data/sample/`만 씁니다. `.claude/settings.json`의 `permissions.deny`가 이를 강제하고, `AGENTS.md`에도 같은 규칙이 있습니다.
+- 시험용 직접 작성 세트(`data/handmade/golden/`)는 에이전트 개발에 참여하지 않는 팀원이 씁니다. 생성기(`make_handmade.py`)는 변형 목록을 코드에 두지 않고 세트별 `variants.json`에서만 읽으며, 결과는 건수만 출력합니다.
 - 원천 데이터(`data/raw/report_data/`, 팀원 저장소 clone)는 **수정하지 않습니다.** 어댑터(`scripts/data/`)가 읽어서 복사본을 만듭니다. 원천 정답 오류는 `data/label_overrides.json`에 이유와 함께 기록합니다.
 - 어댑터는 **중복 제거 뒤에** 시험지·개발용·과거 문의 저장소를 겹치지 않게 나눕니다. 시드를 고정합니다.
 - 정규화 규칙에 쓸 변형 패턴은 개발용 스팸에서만 뽑습니다.
@@ -39,7 +40,8 @@
 - **임베딩 호출도 `agent/llm.py`(`LLM.embed`)를 거칩니다.** 판단 호출과 똑같이 마스킹 검사를 받고, 결과는 파일(`.cache/llm/embed/`)에 캐시합니다. `google-genai`를 다른 곳에서 직접 부르지 않습니다.
 - 임베딩은 평가 샘플과, 그 샘플의 후보가 될 과거 저장소 일부만 계산합니다. 3만 건 전체를 임베딩하지 않습니다.
 - 판정은 코드, 해석은 AI. 승인 필요 여부, 묶음 처리 금지, 큐·우선순위 배정, 행동 결정은 `agent/rules.py`와 `decide_action`의 규칙으로 정합니다. AI 출력으로 이 규칙을 우회하지 않습니다.
-- 결제·계정: 키워드 규칙(`billing_rule`)과 AI 분류 중 **하나라도** 해당하면 묶음에 넣지 않고 `single_review`로 보냅니다.
+- **판단 순서: 보안이 결제보다 먼저.** 보안 키워드 규칙(`security_rule`)이나 AI의 보안 분류·P3.x 조항에 걸리면 결제 규칙에 걸려도 `security_review`로 보내고, 결제 표시는 함께 남깁니다(`rules.single_route`). 피싱은 결제 단어를 자주 쓰기 때문입니다.
+- 결제·계정: 보안이 아닌 건 중 키워드 규칙(`billing_rule`)과 AI 분류 중 **하나라도** 해당하면 묶음에 넣지 않고 `single_review`로 보냅니다.
 - 스팸·보안 분류에는 정책 조항 번호가 있어야 합니다. `check_policy_clause`가 번호의 존재와 결론(SPAM·HUMAN_REVIEW·SECURITY_ESCALATION)이 분류와 맞는지 확인하고, 실패하면 검토 큐로 보냅니다.
 - 정책의 `SPAM`은 "스팸으로 분류"입니다. 자동 삭제·격리는 하지 않습니다.
 - 보안(P3.x): 묶지 않고 `security_review`로 보냅니다. 공개 답변 초안을 만들지 않습니다.
@@ -84,9 +86,9 @@
 ## 파이프라인 순서
 
 ```
-normalize → extract_markers → pseudonymize → mask_pii → billing_rule + classify → check_policy_clause
-  → (결제·계정) single_review
-  → (보안 P3.x) security_review
+normalize → extract_markers → pseudonymize → mask_pii → security_rule + billing_rule + classify → check_policy_clause
+  → (보안: 키워드 규칙 또는 AI 보안·P3.x) security_review   ← 결제보다 먼저, 결제 표시는 유지
+  → (결제·계정: 키워드 규칙 또는 AI) single_review
   → (P2.x, 조항 확인 실패) review_queue
   → (그 외) retrieve_candidates → judge_same_cluster → verify → find_unreported
            → embedding_check → route_queue → decide_action → draft_message → review_queue

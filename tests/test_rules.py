@@ -50,3 +50,37 @@ def test_우선순위_규칙():
     assert cluster_priority("incident", 9) == "medium"
     assert cluster_priority("campaign", 11) == "high"
     assert cluster_priority("repeat", 50) == "low"
+
+
+# ── 결제·보안 경로: 보안이 결제보다 먼저 ──
+from agent.rules import billing_rule, security_rule, single_route
+
+
+def test_billing_rule_catches_indirect_wording():
+    assert billing_rule("I was charged twice for one order")
+    assert billing_rule("돈이 두 번 빠져나갔어요")
+    assert billing_rule("환불 부탁드립니다")
+    assert not billing_rule("검색이 안 돼요, ERR-50488")
+
+
+def test_security_first_keeps_billing_flag():
+    # 피싱은 결제 단어를 쓰지만 보안 경로로 가야 하고, 결제 표시는 남는다
+    text = "Re-enter your card details at the link to avoid service interruption. - Billing Team"
+    assert security_rule(text) and billing_rule(text)
+    route = single_route(text, ai_category="billing", ai_clause=None)
+    assert route.route == "security_review" and route.billing
+
+
+def test_ai_security_clause_overrides_billing_category_route():
+    route = single_route("결제 정보 업데이트가 필요합니다", ai_category="spam", ai_clause="P3.1")
+    assert route.route == "security_review" and route.billing
+
+
+def test_billing_only_goes_to_single_review_even_if_ai_says_request():
+    route = single_route("환불 요청합니다", ai_category="request", ai_clause=None)
+    assert route.route == "single_review" and "결제 키워드 규칙" in route.reasons
+
+
+def test_plain_ticket_goes_to_clustering():
+    route = single_route("다크 모드 설정은 어디 있나요?", ai_category="request", ai_clause=None)
+    assert route.route is None and not route.billing

@@ -1,0 +1,108 @@
+{
+  "set": "dev",
+  "seed": 20261210,
+  "queue": 4,
+  "post_pool": 0,
+  "counts": {
+    "CMP-A": 2,
+    "INC-A": 2
+  },
+  "shortfall": [
+    {
+      "group": "CMP-A",
+      "wanted": 12,
+      "made": 2,
+      "missing": 10,
+      "templates": 1,
+      "templates_needed": 6
+    },
+    {
+      "group": "CMP-B",
+      "wanted": 6,
+      "made": 0,
+      "missing": 6,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "CMP-C",
+      "wanted": 5,
+      "made": 0,
+      "missing": 5,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "INC-A",
+      "wanted": 11,
+      "made": 2,
+      "missing": 9,
+      "templates": 1,
+      "templates_needed": 6
+    },
+    {
+      "group": "INC-B",
+      "wanted": 5,
+      "made": 0,
+      "missing": 5,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "REP-A",
+      "wanted": 6,
+      "made": 0,
+      "missing": 6,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "single_spam",
+      "wanted": 5,
+      "made": 0,
+      "missing": 5,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "event_code",
+      "wanted": 5,
+      "made": 0,
+      "missing": 5,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "official_contact",
+      "wanted": 4,
+      "made": 0,
+      "missing": 4,
+      "templates": 0,
+      "templates_needed": 2
+    },
+    {
+      "group": "billing",
+      "wanted": 6,
+      "made": 0,
+      "missing": 6,
+      "templates": 0,
+      "templates_needed": 3
+    },
+    {
+      "group": "phishing",
+      "wanted": 4,
+      "made": 0,
+      "missing": 4,
+      "templates": 0,
+      "templates_needed": 2
+    },
+    {
+      "group": "sensitive",
+      "wanted": 6,
+      "made": 0,
+      "missing": 6,
+      "templates": 0,
+      "templates_needed": 3
+    }
+  ]
+}
