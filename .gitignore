@@ -12,7 +12,7 @@ __pycache__/
 
 # 로컬 상태
 tracker/*.db
-prototype/.triage-data/
+demo/*/.triage-data/
 
 # 개인 도구 설정 (대회 기록용 훅)
 .codex/

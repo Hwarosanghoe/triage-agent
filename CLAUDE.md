@@ -91,7 +91,8 @@ normalize → extract_markers → pseudonymize → mask_pii → billing_rule + c
 - `docs/data_schema.md`: 데이터 한 줄 형식. 데이터와 에이전트 사이의 약속이므로 바꿀 때는 양쪽 담당자가 같이 봅니다.
 - `docs/taxonomy.md`: 분류 체계, 우선순위 규칙, 결제·계정 키워드
 - `docs/data_requests.md`: 에이전트 쪽에서 데이터 담당에게 요청한 사항
-- `prototype/`: 예전 주제(건별 이슈 트리아지)의 Node.js 데모. 참고용이며 수정하지 않습니다.
+- `demo/v1/`: 1차 데모. 예전 주제(건별 이슈 트리아지)의 Node.js 데모로, 보관용이며 수정하지 않습니다.
+- `demo/v2/`: 2차 데모. 묶음 트리아지 화면을 규칙 모드로 보여 주는 Node.js 데모입니다. AI가 들어갈 자리(분류, 같은 묶음 판단)는 규칙으로 대신합니다. 본 구현(`agent/`)의 규칙과 숫자 기준이 바뀌면 이 데모도 맞춰 고칩니다.
 
 ## 작업 방식
 

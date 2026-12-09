@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="같은 원인의 문의·장애·스팸을 묶음 단위로 검토하는 트리아지 데모">
+  <title>묶음 트리아지 콘솔</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>묶음 트리아지 콘솔</div>
+      <span class="top-context">2차 데모 · 규칙 모드 · LOCAL</span>
+      <button id="brief-button" class="button quiet" type="button">아침 브리핑</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">BUNDLE TRIAGE</p>
+        <h1>밤사이 들어온 건, 묶음으로 검토</h1>
+        <p class="subtitle">같은 원인끼리 묶은 결과와 근거를 확인하고, 묶음마다 한 번 승인하세요.</p>
+      </div>
+      <div class="intro-actions">
+        <button id="reset-button" class="button quiet" type="button">데모 초기화</button>
+        <button id="new-button" class="button primary" type="button">＋ 새 건 접수</button>
+      </div>
+    </section>
+    <div id="key-warning" class="warning" hidden>가명용 비밀 키(PSEUDONYM_KEY)가 없어 데모용 키를 쓰고 있습니다. 실제 운영에서는 .env에 키를 설정해야 합니다.</div>
+    <section id="metrics" class="metrics" aria-label="검토 현황"></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="workspace" aria-label="묶음 작업 영역">
+      <aside class="inbox" aria-labelledby="inbox-title">
+        <div class="inbox-header"><h2 id="inbox-title">검토함</h2><span>우선순위 순</span></div>
+        <div class="filters" id="filters" aria-label="필터"></div>
+        <ul id="item-list" class="report-list" aria-label="묶음과 개별 검토 목록"></ul>
+      </aside>
+      <article id="detail" class="detail" aria-label="선택한 항목">
+        <p class="empty">불러오는 중입니다.</p>
+      </article>
+    </section>
+    <footer class="footer"><span>내부 검토 기록 · 실제 제재·발송 없음 · 원래 연락처·ID는 저장하지 않음</span><span>판단 엔진: 규칙 (AI 자리 표시)</span></footer>
+  </main>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form">
+      <div class="dialog-header"><div><h2 id="new-title">새 건 접수</h2><p>정규화 → 흔적 추출 → 가명 처리 → 마스킹 뒤 묶음을 판단합니다.</p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <label>제목<input name="subject" required maxlength="180" placeholder="예: 로그인이 안 돼요"></label>
+      <label>본문<textarea name="body" required maxlength="5000" rows="6" placeholder="예: 로그인하면 ERR-50213 오류가 납니다."></textarea></label>
+      <p id="new-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>취소</button><button class="button primary" type="submit">접수</button></div>
+    </form>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <form id="review-form">
+      <div class="dialog-header"><div><h2 id="review-title">검토</h2><p id="review-subtitle"></p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <div id="review-fields"></div>
+      <label>검토 메모 <span class="muted">선택</span><textarea name="note" rows="2" maxlength="300"></textarea></label>
+      <p id="review-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>취소</button><button class="button primary" id="review-submit" type="submit"></button></div>
+    </form>
+  </dialog>
+  <dialog id="brief-dialog" aria-labelledby="brief-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><h2 id="brief-title">아침 묶음 브리핑</h2><p>최근 08:30 마감 기준 · Asia/Seoul</p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <pre id="brief-content" class="brief-content" aria-live="polite"></pre>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>닫기</button><button id="brief-copy" class="button primary" type="button">브리핑 복사</button></div>
+    </div>
+  </dialog>
+</body>
+</html>
