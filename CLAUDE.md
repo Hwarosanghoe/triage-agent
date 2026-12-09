@@ -19,7 +19,7 @@
 - 원천 데이터(`data/raw/report_data/`, 팀원 저장소 clone)는 **수정하지 않습니다.** 어댑터(`scripts/data/`)가 읽어서 복사본을 만듭니다. 원천 정답 오류는 `data/label_overrides.json`에 이유와 함께 기록합니다.
 - 어댑터는 **중복 제거 뒤에** 시험지·개발용·과거 문의 저장소를 겹치지 않게 나눕니다. 시드를 고정합니다.
 - 정규화 규칙에 쓸 변형 패턴은 개발용 스팸에서만 뽑습니다.
-- 에이전트 코드는 `ticket_id`, `channel`, `subject`, `body`, `created_at`만 읽습니다. `label`, `cluster_id`, `cluster_type`, `related_cluster_id`, `planted_markers`, `obfuscation`, `reported`, `type`, `queue`, `priority`, `ground_truth_answer`는 정답 필드이며 평가 코드만 읽습니다.
+- 에이전트 코드는 `ticket_id`, `channel`, `subject`, `body`, `created_at`만 읽습니다. `label`, `category`, `policy_clause`, `source`, `source_id`, `cluster_id`, `cluster_type`, `related_cluster_id`, `planted_markers`, `obfuscation`, `reported`, `type`, `queue`, `priority`, `tags`, `ground_truth_answer`는 정답 필드이며 평가 코드만 읽습니다. 과거 문의 저장소(`data/past/`)는 예외로 `past_type`, `past_queue`, `past_answer`(처리 이력)를 참고할 수 있습니다.
 
 **민감 정보**
 - 마스킹 전 단계(`normalize` → `extract_markers` → `pseudonymize` → `mask_pii`)는 **규칙만** 씁니다. 이 단계 안에서 AI를 부르지 않습니다.
@@ -109,7 +109,7 @@ normalize → extract_markers → pseudonymize → mask_pii → billing_rule + c
 - `scripts/data/`: 어댑터 (에이전트 담당). 원천 데이터 → 중복 제거, 정리, 분리, 묶음·흔적 심기, 게시글 풀 구성, 정답 보정. `scripts/eval/`: 평가 (박재현)
 - `data/raw/report_data/`: 팀원 데이터 저장소 clone (git 제외, 수정 금지)
 - `docs/spam_policy.md`: 운영 정책 문서 복사본. 원본이 바뀌면 다시 복사하고 맨 위 출처 커밋을 고칩니다.
-- `data/dev/`, `data/golden/`: 처리 큐(`tickets.jsonl`)와 게시글 풀(`posts.jsonl`). `data/past/`: 과거 문의 저장소. `data/k8s_dup/`: 쿠버네티스 중복 쌍·비중복 쌍. "같은 문제인가" 판단의 검증용이며 에이전트 기능에는 쓰지 않습니다.
+- `data/dev/`, `data/golden/`: 처리 큐(`tickets.jsonl`)와 게시글 풀(`posts.jsonl`). `data/past/`: 과거 문의 저장소 (21MB라 git 제외, 어댑터로 다시 만듦). `data/sample/`: 팀원 시연 샘플 15건(정답 보정 적용). `data/review/`: 사람이 확인할 목록(피싱 후보). `data/manifest.json`: 어댑터 실행 기록(시드, 원천 커밋, 건수, 해시). `data/k8s_dup/`: 쿠버네티스 중복 쌍·비중복 쌍. "같은 문제인가" 판단의 검증용이며 에이전트 기능에는 쓰지 않습니다.
 - `docs/data_schema.md`: 데이터 한 줄 형식. 데이터와 에이전트 사이의 약속이므로 바꿀 때는 양쪽 담당자가 같이 봅니다.
 - `docs/taxonomy.md`: 분류 체계, 우선순위 규칙, 결제·계정 키워드
 - `docs/data_requests.md`: 에이전트 쪽에서 데이터 담당에게 요청한 사항

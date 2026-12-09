@@ -11,13 +11,18 @@
 | `data/golden/tickets.jsonl` | 어댑터 | 평가 시험지 (처리 큐). 개발·프롬프트 작성에 읽지 않음 | 포함 (`golden-v1` 태그로 잠금) |
 | `data/golden/posts.jsonl` | 어댑터 | 평가용 게시글 풀 | 포함 |
 | `data/dev/tickets.jsonl`, `data/dev/posts.jsonl` | 어댑터 | 개발용 처리 큐·게시글 풀 | 포함 |
-| `data/past/tickets.jsonl` | 어댑터 | 과거 문의 저장소 (비슷한 문의 찾기, 표준 답변 참고) | 포함 |
+| `data/past/tickets.jsonl` | 어댑터 | 과거 문의 저장소 (비슷한 문의 찾기, 표준 답변 참고). 약 2.2만 건, 21MB | **제외** (어댑터로 다시 만듦) |
+| `data/sample/tickets.jsonl`, `data/sample/posts.jsonl` | 어댑터 | 팀원 시연 샘플 15건을 이 형식으로 (정답 보정 적용). 처음부터 끝까지 돌려 보는 첫 테스트 | 포함 |
+| `data/review/phishing_candidates.jsonl` | 어댑터 | 키워드로 찾은 피싱 후보. 사람이 확인할 목록 | 포함 |
+| `data/review/phishing_labels.json` | 박재현 | 피싱 확인 결과 `{"TCK-SPAM-00123": true, ...}`. 있으면 어댑터가 반영 | 포함 |
+| `data/manifest.json` | 어댑터 | 시드, 원천 커밋, 정리 통계, 세트별 건수·묶음, 파일 해시 | 포함 |
 | `data/handmade/*.jsonl` | 직접 작성 | 한국어 데모 캠페인, 민감정보·지시문 사례 | 포함 |
 | `data/k8s_dup/pairs.jsonl` | 김경규 | 쿠버네티스 중복 쌍·비중복 쌍 (검증 전용) | 포함 |
 | `data/label_overrides.json` | 어댑터 담당 | 원천 정답 오류 보정 기록 | 포함 |
 
 - 한 줄에 한 건(JSON Lines), UTF-8, 줄바꿈은 LF입니다.
-- 어댑터는 **중복 제거 뒤에** 시험지·개발용·과거 저장소를 겹치지 않게 나눕니다. 같은 `subject + body`(공백 정리 후)는 한 세트에만 들어갑니다. 시드는 고정합니다.
+- 어댑터는 **중복 제거 뒤에** 시험지·개발용·과거 저장소를 겹치지 않게 나눕니다. 같은 `subject + body`(공백 정리 후)는 한 세트에만 들어갑니다. 과거 저장소에서는 시험지·개발용 글과 거의 같은 글(단어 3개 묶음 Jaccard 0.6 초과)도 뺍니다. 시드는 고정합니다(`20261209`).
+- 실행: `python -m scripts.data.build`. 같은 시드·같은 원천이면 바이트 단위로 같은 파일이 나옵니다.
 
 ## 2. 한 줄 형식
 
@@ -48,7 +53,7 @@
 
 | 필드 | 형식 | 설명 |
 |---|---|---|
-| `ticket_id` | 문자열 | 세트 안에서 유일. 원천 ID를 그대로 쓰고, 어댑터가 만든 건은 `TCK-{종류}-{번호}` |
+| `ticket_id` | 문자열 | 어댑터가 접수 시각 순으로 새로 매김. 처리 큐 `T-{세트}-{번호}`, 게시글 풀 `P-{세트}-{번호}` (세트: `G` 시험지, `D` 개발용, `S` 샘플). 원천 ID는 정답을 드러내므로 쓰지 않음 |
 | `channel` | `queue` \| `post_pool` | 처리 큐(분류·묶기 대상) 또는 게시글 풀(검색 대상, 처리하지 않음) |
 | `subject` | 문자열 | 없으면 빈 문자열 `""` (원천의 `null`은 어댑터가 바꿈) |
 | `body` | 문자열 | 원천의 글자 그대로 `\n`은 실제 줄바꿈으로 바꿈 |
@@ -62,8 +67,9 @@
 |---|---|---|
 | `label` | `normal` \| `spam` | 원천 라벨 (정상·스팸) |
 | `category` | `incident` \| `request` \| `spam` \| `billing` \| `security` | 분류 다섯 가지 정답. 원천 `type`과 심은 값으로 어댑터가 정함 |
-| `policy_clause` | `P1.1`~`P3.1` \| `null` | 스팸·보안 건의 기대 조항 (README 4절 번호). 모르면 `null` |
-| `source` | `ticket` \| `spam_email` \| `handmade` | 원천 |
+| `policy_clause` | `P1.1`~`P3.1` \| `null` | 스팸·보안 건의 기대 조항 (README 4절 번호). 스팸은 주제로 정한 참고값이며 평가에서는 같은 결론(P1.x = SPAM)이면 맞은 것으로 봅니다. 모르면 `null` |
+| `source` | `ticket` \| `spam_email` \| `spam_email+planted` \| `planted` \| `handmade` | 원천. `planted`는 어댑터가 문장 틀로 만든 건, `spam_email+planted`는 원천 스팸에 흔적을 심은 캠페인 글 |
+| `source_id` | 문자열 \| `null` | 원천 ID(`TCK-NORM-01234`) 또는 심은 건의 ID(`INC-G1#3`) |
 | `cluster_id` | 문자열 \| `null` | 정답 묶음 ID. 단독 건은 `null` |
 | `cluster_type` | `incident` \| `abuse_campaign` \| `repeat` \| `null` | 묶음 종류 |
 | `related_cluster_id` | 문자열 \| `null` | 결제 건이 연결돼야 할 장애 묶음 ID (선택 항목) |
@@ -117,7 +123,18 @@
 - 가명 처리 종류는 `pid`만, 원문 유지 종류는 `value`만 가집니다 (`agent/rules.py`의 `Marker`가 검사).
 - 게시글 풀도 같은 키, 같은 규칙으로 이 형식으로 색인합니다. `PSEUDONYM_KEY`를 바꾸면 다시 색인합니다.
 
-## 5. 정답 보정 (`data/label_overrides.json`)
+## 5. 과거 문의 저장소 (`data/past/tickets.jsonl`)
+
+처리 이력이므로 형식이 다릅니다. 에이전트는 비슷한 문의 찾기와 답변 초안 참고에 아래 필드를 읽을 수 있습니다.
+
+```json
+{"ticket_id": "TCK-NORM-01234", "channel": "past", "subject": "...", "body": "...", "created_at": "2026-10-02T11:20:00Z",
+ "past_type": "Request", "past_queue": "Customer Service", "past_answer": "..."}
+```
+
+- 시험지·개발용에 들어간 원천 글은 들어가지 않습니다(누수 방지). 임베딩은 이 중 평가 샘플의 후보가 될 일부만 계산합니다.
+
+## 6. 정답 보정 (`data/label_overrides.json`)
 
 원천 데이터는 고치지 않고, 어댑터가 복사본을 만들 때 이 파일의 보정을 적용합니다.
 
@@ -136,11 +153,11 @@
 ]
 ```
 
-## 6. 원천 데이터와의 대응
+## 7. 원천 데이터와의 대응
 
 | 원천 | 원천 필드 | 이 형식으로 |
 |---|---|---|
 | `dataset/normal_tickets.json` | `ticket_id, subject, body, type, queue, priority, tags, label, ground_truth_answer` | 입력 필드 + 원천 정답 필드. `channel`, `created_at`은 어댑터가 붙임 |
 | `dataset/spam_tickets.json` | 위와 같음 | 같음. 이메일 헤더·서명은 지우고 게시글 형식으로 |
 | `dataset/incoming_tickets_all.json` | 위 두 파일을 이어 붙인 것 | 쓰지 않음 (어댑터가 두 파일에서 직접 나눔) |
-| `data/dev/sample_batch.jsonl`, `data/post_pool/posts.jsonl` | 이 형식과 같음 (`category`, `policy_clause` 없음) | 그대로 읽고 없는 필드는 어댑터가 채움. 첫 실행 테스트용 |
+| `data/dev/sample_batch.jsonl`, `data/post_pool/posts.jsonl` | 이 형식과 같음 (`category`, `policy_clause` 없음) | `data/sample/`로. 없는 필드는 어댑터가 채우고 ID는 새로 매김. 첫 실행 테스트용 |
