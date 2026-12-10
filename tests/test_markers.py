@@ -106,3 +106,15 @@ def test_common_words_after_line_or_signal_are_not_ids():
     p = prep("Exclusive crypto signal alert, stand in line today")
     assert not pids(p, "contact") and "alert" in p.body
     assert pids(prep("line id: dealer88"), "contact")
+
+
+def test_link_trailing_punctuation_is_not_part_of_link():
+    from agent.markers import preprocess
+    from agent.rules import load_allowlist
+    allow = load_allowlist()
+    a = preprocess({"ticket_id": "A", "subject": "", "body": "입장은 https://bit.ly/side-job, 문의는 카톡", "created_at": "2026-12-09T00:00:00Z"}, "k", allow)
+    b = preprocess({"ticket_id": "B", "subject": "", "body": "수익 인증은 bit.ly/side-job", "created_at": "2026-12-09T00:00:00Z"}, "k", allow)
+    c = preprocess({"ticket_id": "C", "subject": "", "body": "후기 bit.ly/side-job! 확인", "created_at": "2026-12-09T00:00:00Z"}, "k", allow)
+    keys = {p.ticket_id: {m.key for m in p.markers if m.kind == "link"} for p in (a, b, c)}
+    assert keys["A"] == keys["B"] == keys["C"] and len(keys["A"]) == 1
+    assert "side-job" not in str(a.text)

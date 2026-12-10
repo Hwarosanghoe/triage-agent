@@ -72,7 +72,7 @@ _ERROR_CODE = re.compile(r"\b(?:ERR|E)-\d{3,6}\b")
 _EMAIL = re.compile(r"[\w.+-]+@[A-Za-z\d-]+(?:\.[A-Za-z\d-]+)+")
 # 최상위 도메인은 소문자만 (ASP.NET, Node.js 같은 기술 이름을 링크로 잡지 않게)
 _TLD = r"(?:com|net|org|io|kr|ly|me|xyz|top|link|co|gl|gy|info|biz|site|shop|app|cc|to|so|us|uk|ru|cn|in|tv|ai|gg|live|club|online)"
-_LINK = re.compile(rf"(?<![@\w.-])(?:https?://)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+{_TLD}\b(?:/[^\s)\]\"'<>]*)?")
+_LINK = re.compile(rf"(?<![@\w.-])(?:https?://)?(?:www\.)?(?:[A-Za-z0-9-]+\.)+{_TLD}\b(?:/[^\s)\]\"'<>]*?)?(?=[,.!?;:]*(?:[\s)\]\"'<>]|$))")
 _ORDER = re.compile(r"\b(?:ORD|ORDER)[-#: ]?\d{4,}\b|주문\s*번호\s*[:：]?\s*[A-Z]*-?\d{4,}|\border\s*(?:no\.?|number|#)\s*[:：]?\s*\d{4,}", re.I)
 _PHONE = re.compile(r"(?<![\w-])\+?\d[\d\s().-]{7,}\d(?![\w-])")
 _IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
