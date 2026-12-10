@@ -488,8 +488,6 @@ triage-agent/
 
 ## 11. 실행 방법
 
-_구현 후 업데이트 예정_
-
 ```bash
 python -m venv .venv && .venv/Scripts/activate   # macOS·Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -497,10 +495,16 @@ cp .env.example .env            # GEMINI_API_KEY, PSEUDONYM_KEY 입력
 git clone https://github.com/Hwarosanghoe/report_data data/raw/report_data   # 원천 데이터
 
 
-python -m scripts.data.build    # 형식 통일, 묶음 심기, 게시글 풀 구성, 골든셋·개발용 분리
-python -m agent.index_pool --pool data/dev/posts.jsonl                          # 게시글 풀 색인 (키 변경 시 다시 실행)
-python -m agent.run --batch data/dev/tickets.jsonl --pool data/dev/posts.jsonl  # 묶음 트리아지 실행
-python -m scripts.eval.eval_clusters                                                  # 평가
+python -m scripts.data.build                      # 원천 → 개발용·시험지·과거 저장소 (시드 고정)
+python -m scripts.data.make_handmade --set dev    # 한국어 직접 작성 개발용 세트
+
+# 묶음 트리아지 실행. 게시글 풀은 실행할 때마다 같은 키로 색인합니다.
+python -m agent.run --batch data/dev/tickets.jsonl --pool data/dev/posts.jsonl                  # 규칙 모드 (AI 안 부름, 키워드 기준선)
+python -m agent.run --batch data/dev/tickets.jsonl --pool data/dev/posts.jsonl --mode gemini    # Gemini 모드
+#   → logs/runs/dev-<모드>.json (전체 결과, 마스킹된 값만), logs/runs/dev-<모드>.md (아침 브리핑)
+
+python -m scripts.eval.eval_clusters --run logs/runs/dev-gemini.json --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl
+pytest                                            # 단위·파이프라인 테스트 (실제 API 안 부름)
 ```
 
 ---

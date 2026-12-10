@@ -25,3 +25,6 @@ demo/*/.triage-data/
 # 개인 도구 설정 (대회 기록용 훅)
 .codex/
 gachon-codex-hook.cjs
+
+# 실행 결과 (마스킹된 값만 있지만 매번 바뀜). 체크인·발표용은 logs/samples/로 골라 복사
+logs/runs/

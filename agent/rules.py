@@ -19,6 +19,8 @@ SPACED_JOIN_MIN = 4           # 띄어쓰기 붙이기 최소 글자 수
 RELATED_WINDOW_HOURS = 2      # 결제 건 ↔ 장애 묶음 연결 시간대
 INCIDENT_WINDOW_HOURS = 3     # 장애 묶기 시간 범위 (임시값, DECISION_LOG.md 참고)
 MAX_CANDIDATES = 3            # AI에 묻는 후보 수
+CONFIDENCE_MIN = 0.6          # 확신도 기준: 이보다 낮은 분류·같은 묶음 판단은 검토 큐로 (임시값)
+WARN_SIMILARITY = 0.9         # 임베딩 경고: 캠페인 글이 정상 문의와 이 이상 비슷하면 경고 (임시값, 코사인)
 
 # ── 흔적 종류 (docs/data_schema.md "흔적 종류" 표) ──
 # 가명 처리하는 종류

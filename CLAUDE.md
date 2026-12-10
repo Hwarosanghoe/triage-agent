@@ -66,6 +66,8 @@
 | 결제 건 연결 시간대 | 장애 묶음의 첫 건 ~ 마지막 건 ±2시간 **(임시)** | `link_related` (선택) |
 | AI에 묻는 후보 수 | 상위 3건 | `retrieve_candidates` |
 | 장애 묶기 시간 범위 | 3시간 **(임시)** | `judge_same_cluster` 후보 범위 |
+| 확신도 기준 | 0.6 **(임시)** — 이보다 낮은 분류·같은 묶음 판단은 검토 큐 | `check_policy_clause`, `verify` |
+| 임베딩 경고 기준 | 코사인 0.9 **(임시)** | `embedding_check` |
 
 코드에서는 이 값들을 `agent/rules.py`의 상수로만 씁니다. 숫자를 바꾸면 README와 이 표도 같이 고칩니다. **(임시)** 값은 `data/dev/`로 확인한 뒤 확정하고 `DECISION_LOG.md`에 남깁니다.
 
@@ -105,7 +107,10 @@ normalize → extract_markers → pseudonymize → mask_pii → security_rule + 
 - `agent/rules.py`: 결제·계정 키워드, 허용 목록, 우선순위·승인 규칙, 숫자 기준 상수
 - `agent/llm.py`: Gemini 호출 창구. 판단과 임베딩 모든 호출은 이곳을 거칩니다 (마스킹 검사, 응답·임베딩 파일 캐시, 호출 제한, 429 재시도, 사용량 기록, JSON 파싱).
 - `agent/safety.py`: 마스킹 검사 (`MaskedText`, `assert_masked`). `agent/allowlist.json`: 허용 목록
-- `agent/prompts.py`: 프롬프트 모음
+- `agent/prompts.py`: 프롬프트 모음. `agent/policy.py`: 정책 문서 조항 번호 파싱과 조항 확인
+- `agent/judges.py`: AI 판단 네 가지의 두 구현. `GeminiJudge`(llm.py 경유)와 `RuleJudge`(AI 없이 규칙, 테스트·호출 절약·키워드 기준선)
+- `agent/batch.py`: 배치 공유 상태(묶음, 게시글 풀 색인). 원래 입력은 `inbox`에만 잠시 있고 전처리 노드가 꺼내 씀
+- `agent/run.py`: 실행. `python -m agent.run --batch ... --pool ... --mode rule|gemini` → `logs/runs/`
 - `tracker/`: 묶음 구성과 조치 이력, 묶음 쪼개기, 되돌리기 (SQLite)
 - `app/`: 묶음 검토 화면
 - `scripts/data/`: 어댑터 (에이전트 담당). 원천 데이터 → 중복 제거, 정리, 분리, 묶음·흔적 심기, 게시글 풀 구성, 정답 보정. `scripts/eval/`: 평가 (박재현)
