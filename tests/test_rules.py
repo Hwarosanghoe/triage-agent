@@ -84,3 +84,13 @@ def test_billing_only_goes_to_single_review_even_if_ai_says_request():
 def test_plain_ticket_goes_to_clustering():
     route = single_route("다크 모드 설정은 어디 있나요?", ai_category="request", ai_clause=None)
     assert route.route is None and not route.billing
+
+
+def test_security_rule_needs_demand_not_user_complaint():
+    # 피싱: 비밀번호·카드 정보를 입력하라고 요구
+    assert security_rule("비밀번호를 아래 링크에서 다시 입력해 확인하세요")
+    assert security_rule("카드 정보 확인 필요 bit.ly/x")
+    assert security_rule("계정 보호를 위해 비밀번호 입력 바랍니다")
+    # 이용자의 장애 신고·사용법 문의는 보안이 아님
+    assert not security_rule("비밀번호 맞게 넣었는데 인증 확인에서 멈춥니다. ERR-7301 떠요")
+    assert not security_rule("비밀번호 바꾸는 메뉴가 어디 있나요?")

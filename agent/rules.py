@@ -122,7 +122,10 @@ BILLING_PATTERN = re.compile(
 )
 
 SECURITY_PATTERN = re.compile(
-    r"피싱|사칭|비밀번호.{0,12}(?:입력|확인|인증)|(?:계좌|카드)\s*(?:정보|번호).{0,12}(?:입력|확인|인증)|"
+    # 비밀번호·카드 정보를 "입력·확인하라"고 요구하는 문장만 잡습니다. "비밀번호 맞게 넣었는데 인증에서 멈춰요" 같은
+    # 이용자의 장애 신고는 보안이 아닙니다 (요구형 어미가 있어야 함).
+    r"피싱|사칭|"
+    r"(?:비밀번호|(?:계좌|카드)\s*(?:정보|번호)).{0,20}(?:입력|확인|인증).{0,10}?(?:하세요|하십시오|해\s*주세요|바랍니다|필요|요망)|"
     r"본인\s*인증.{0,12}(?:링크|접속)|"
     r"\bphishing|\bimpersonat|verify\s+your\s+(?:password|account|identity|card)|"
     r"(?:re-?enter|confirm|update)\s+your\s+(?:password|card|bank|payment)\s*(?:details|information|info)?|"
