@@ -8,6 +8,33 @@ from ..rules import CONFIDENCE_MIN
 from . import batch_of
 
 
+def _members(batch, candidate: dict) -> list[str]:
+    return batch.clusters[candidate["id"]].members if candidate["kind"] == "cluster" else [candidate["id"]]
+
+
+def _codes(batch, ids: list[str]) -> set[str]:
+    return {m.value for i in ids for m in batch.tickets[i].kinds("error_code")}
+
+
+def _merge_targets(batch, new, state, chosen: dict, log: list) -> list[str]:
+    """장애만: 이미 합류할 곳을 찾은 뒤에도 남은 후보 중 '묶음'은 마저 판단해, 같다고 나오면 합칠 대상으로 남깁니다.
+    같은 장애가 두 묶음으로 쪼개진 것을 새 건이 이어 주는 경우입니다. 후보는 원래 상위 3건 안이라 호출 상한은 그대로입니다."""
+    merge = []
+    mine = _codes(batch, [new.ticket_id] + _members(batch, chosen))
+    rest = state["candidates"][state["candidates"].index(chosen) + 1:]
+    for candidate in rest:
+        if candidate["kind"] != "cluster" or candidate["id"] == chosen["id"]:
+            continue
+        theirs = _codes(batch, batch.clusters[candidate["id"]].members)
+        if mine and theirs and not (mine & theirs):
+            continue                      # 서로 다른 오류 코드를 말하는 묶음은 합치지 않음 (규칙, AI 안 부름)
+        out = batch.judge.same_cluster(new, batch.tickets[candidate["rep"]], "incident")
+        log.append({"candidate": candidate["id"], "by": batch.judge.name, "purpose": "merge", **out})
+        if out["same"] and out["confidence"] >= CONFIDENCE_MIN:
+            merge.append(candidate["id"])
+    return merge
+
+
 def judge_same_cluster(state: dict, config) -> dict:
     batch = batch_of(config)
     new = batch.tickets[state["ticket_id"]]
@@ -22,7 +49,10 @@ def judge_same_cluster(state: dict, config) -> dict:
         out = batch.judge.same_cluster(new, rep, state["cluster_type"])
         log.append({"candidate": candidate["id"], "by": batch.judge.name, **out})
         if out["same"] and out["confidence"] >= CONFIDENCE_MIN:
-            return {"decision": {"by": batch.judge.name, "target": candidate, **out}, "judge_log": log}
+            decision = {"by": batch.judge.name, "target": candidate, **out}
+            if state["cluster_type"] == "incident":
+                decision["merge"] = _merge_targets(batch, new, state, candidate, log)
+            return {"decision": decision, "judge_log": log}
         if out["same"]:
             return {"decision": {"by": batch.judge.name, "target": candidate, "low_confidence": True, **out}, "judge_log": log}
     return {"decision": None, "judge_log": log}

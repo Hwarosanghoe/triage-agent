@@ -22,7 +22,7 @@ from .nodes.decide_action import decide_action
 from .nodes.draft_message import draft_message
 from .nodes.find_unreported import find_unreported
 from .nodes.route_queue import route_queue
-from .rules import PSEUDONYM_SHOW_LEN, RELATED_WINDOW_HOURS
+from .rules import INCIDENT_WINDOW_HOURS, PSEUDONYM_SHOW_LEN, RELATED_WINDOW_HOURS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,9 +77,37 @@ def link_related(batch: Batch) -> None:
             record["related_reason"] = ("같은 오류 코드 " + ", ".join(best[2])) if best[2] else "같은 시간대, 내용 겹침"
 
 
+def merge_incidents(batch: Batch) -> None:
+    """배치 끝 규칙 합치기: 같은 오류 코드를 공유하고 시간 범위가 INCIDENT_WINDOW_HOURS 안에서 겹치는 장애 묶음은 하나로 합칩니다.
+    오류 코드는 허용 목록(원문 유지) 흔적이라 개인정보가 아니고, 같은 코드는 같은 장애의 강한 근거입니다. AI를 부르지 않습니다."""
+    window = timedelta(hours=INCIDENT_WINDOW_HOURS)
+    changed = True
+    while changed:
+        changed = False
+        incidents = sorted((c for c in batch.clusters.values() if c.type == "incident"), key=lambda c: c.id)
+        for i, a in enumerate(incidents):
+            codes_a = {m.value for t in a.members for m in batch.tickets[t].kinds("error_code")}
+            times_a = [parse_time(batch.tickets[t].created_at) for t in a.members]
+            for b in incidents[i + 1:]:
+                shared = codes_a & {m.value for t in b.members for m in batch.tickets[t].kinds("error_code")}
+                if not shared:
+                    continue
+                times_b = [parse_time(batch.tickets[t].created_at) for t in b.members]
+                if min(times_b) - max(times_a) > window or min(times_a) - max(times_b) > window:
+                    continue
+                batch.merge(a, b)
+                a.evidence.append({"ticket": None, "by": "rule", "with": b.id, "markers": sorted(shared), "quote": "",
+                                   "reason": f"{b.id} 묶음과 같은 오류 코드를 공유해 합침"})
+                changed = True
+                break
+            if changed:
+                break
+
+
 def finalize(batch: Batch) -> None:
     """배치 끝 마무리: 나중에 묶인 건의 묶음 ID, 묶음 단위 미신고·우선순위·행동을 최신 구성으로 다시 계산."""
     config = {"configurable": {"batch": batch}}
+    merge_incidents(batch)
     for ticket_id, record in batch.results.items():
         record["cluster_id"] = batch.cluster_of.get(ticket_id)
     for cluster in batch.clusters.values():

@@ -58,6 +58,7 @@ class Batch:
     pool_index: dict[str, set[str]] = field(default_factory=dict)  # 흔적 키 → 게시글 ID
     vectors: dict[str, list[float]] = field(default_factory=dict)  # 임베딩 (Gemini 모드)
     log: list[dict] = field(default_factory=list)
+    cluster_seq: int = 0
 
     # ── 입력 ──
     def index_pool(self, posts: list[dict]) -> None:
@@ -70,7 +71,9 @@ class Batch:
                     self.pool_index.setdefault(marker.key, set()).add(post.ticket_id)
 
     def new_cluster(self, cluster_type: str, members: list[str]) -> Cluster:
-        cluster = Cluster(id=f"C-{len(self.clusters) + 1:03d}", type=cluster_type, members=list(members))
+        # 합치기로 묶음이 지워져도 ID가 겹치지 않게, 지금까지 만든 개수로 번호를 매깁니다
+        self.cluster_seq += 1
+        cluster = Cluster(id=f"C-{self.cluster_seq:03d}", type=cluster_type, members=list(members))
         self.clusters[cluster.id] = cluster
         for member in members:
             self.cluster_of[member] = cluster.id
@@ -81,6 +84,19 @@ class Batch:
         cluster.members.append(ticket_id)
         self.cluster_of[ticket_id] = cluster.id
         self.open_singles.pop(ticket_id, None)
+
+    def merge(self, into: Cluster, other: Cluster) -> None:
+        """other 묶음을 into로 합칩니다 (같은 장애가 둘로 쪼개졌을 때)."""
+        if into.id == other.id:
+            return
+        for member in other.members:
+            into.members.append(member)
+            self.cluster_of[member] = into.id
+        into.evidence.extend(other.evidence)
+        into.unreported.extend(u for u in other.unreported if u not in into.unreported)
+        into.unreported_evidence.extend(other.unreported_evidence)
+        into.warnings.extend(other.warnings)
+        del self.clusters[other.id]
 
     # ── 비교 ──
     def representative(self, cluster: Cluster) -> Prepared:

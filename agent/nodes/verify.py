@@ -64,4 +64,10 @@ def verify(state: dict, config) -> dict:
     else:
         cluster = batch.new_cluster(state["cluster_type"], [target["id"], new.ticket_id])
     cluster.evidence.append(evidence)
+    for other_id in decision.get("merge", []):
+        other = batch.clusters.get(other_id)
+        if other is not None and other.type == cluster.type and other.id != cluster.id:
+            batch.merge(cluster, other)
+            cluster.evidence.append({"ticket": new.ticket_id, "by": decision["by"], "with": other_id,
+                                     "markers": [], "quote": "", "reason": f"{other_id} 묶음과 같은 장애로 판단되어 합침"})
     return {"verified": True, "cluster_id": cluster.id}

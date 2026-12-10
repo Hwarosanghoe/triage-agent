@@ -159,3 +159,88 @@ def test_gemini_judge_path_sends_only_masked_text(tmp_path):
     sent = " ".join(c for _, c in models.calls)
     assert "money77" not in sent and "<<<TICKET_DATA" in sent
     assert b.results["T-001"]["cluster_id"] == b.results["T-002"]["cluster_id"]   # 같은 가명 → 규칙 묶기
+
+
+def _prepared_batch(items):
+    from agent.batch import Batch
+    from agent.markers import preprocess
+    b = Batch(key=KEY)
+    for item in items:
+        b.tickets[item["ticket_id"]] = preprocess(item, KEY, b.allow)
+    return b
+
+
+def test_merge_incidents_by_shared_error_code_within_window():
+    from agent.run import merge_incidents
+    b = _prepared_batch([t(1, 0, "검색", "검색하면 ERR-50488"), t(2, 10, "검색", "검색 결과가 안 나와요 ERR-50488"),
+                         t(3, 60, "검색", "검색창 오류 ERR-50488"), t(4, 70, "검색", "검색이 느려요 ERR-50488"),
+                         t(5, 600, "검색", "검색 ERR-50488 또 나요")])
+    first = b.new_cluster("incident", ["T-001", "T-002"])
+    b.new_cluster("incident", ["T-003", "T-004"])
+    b.new_cluster("incident", ["T-005"])          # 10시간 뒤: 시간 범위 밖이라 합치지 않음
+    merge_incidents(b)
+    assert sorted(b.clusters) == ["C-001", "C-003"]
+    assert first.members == ["T-001", "T-002", "T-003", "T-004"]
+    assert all(b.cluster_of[m] == "C-001" for m in first.members)
+
+
+def test_merge_incidents_needs_shared_code():
+    from agent.run import merge_incidents
+    b = _prepared_batch([t(1, 0, "검색", "검색 ERR-50488"), t(2, 5, "장바구니", "장바구니 ERR-60117")])
+    b.new_cluster("incident", ["T-001"])
+    b.new_cluster("incident", ["T-002"])
+    merge_incidents(b)
+    assert len(b.clusters) == 2
+
+
+class BridgeJudge(RuleJudge):
+    """장애 묶음 두 개가 이미 있고, 새 건이 둘 다와 같다고 판단되는 경우 (AI 판단 흉내)."""
+    name = "bridge"
+
+    def classify(self, prepared):
+        return {"category": "incident", "policy_clause": "NONE", "confidence": 0.9, "reason": "가짜"}
+
+    def same_cluster(self, new, rep, cluster_type):
+        same = "다리" in new.text or ("가" in new.text) == ("가" in rep.text)
+        return {"same": same, "confidence": 0.9, "evidence_markers": [], "evidence_quote": "검색", "reason": "가짜"}
+
+
+def test_new_ticket_bridging_two_incident_clusters_merges_them():
+    queue = [t(1, 0, "검색", "검색 가"), t(2, 1, "검색", "검색 가 가"), t(3, 2, "검색", "검색 나"), t(4, 3, "검색", "검색 나 나"),
+             t(5, 4, "검색", "검색 다리")]
+    b = run_batch(queue, [], KEY, BridgeJudge())
+    incident = [c for c in b.clusters.values() if c.type == "incident"]
+    assert len(incident) == 1 and sorted(incident[0].members) == [f"T-00{i}" for i in range(1, 6)]
+    assert {b.results[f"T-00{i}"]["cluster_id"] for i in range(1, 6)} == {incident[0].id}
+
+
+def test_cluster_ids_stay_unique_after_merge():
+    b = _prepared_batch([t(i, i, "검색", f"검색 ERR-50488 {i}") for i in range(1, 6)])
+    a = b.new_cluster("incident", ["T-001"])
+    c = b.new_cluster("incident", ["T-002"])
+    b.merge(a, c)
+    d = b.new_cluster("incident", ["T-003"])
+    assert d.id not in ("C-001", "C-002") and len(b.clusters) == 2
+
+
+class AlwaysSameIncident(BridgeJudge):
+    """무엇이든 같다고 답하는 판단기: 오류 코드가 다른 묶음을 합치지 않는지 확인용."""
+    name = "always"
+
+    def same_cluster(self, new, rep, cluster_type):
+        return {"same": True, "confidence": 0.9, "evidence_markers": [], "evidence_quote": "오류", "reason": "가짜"}
+
+
+def test_merge_skips_cluster_with_different_error_code():
+    from agent.batch import Batch
+    from agent.markers import preprocess
+    from agent.nodes.judge_same_cluster import _merge_targets
+    b = Batch(key=KEY, judge=AlwaysSameIncident())
+    for item in [t(1, 0, "검색", "검색 오류 ERR-50488"), t(2, 1, "장바구니", "장바구니 오류 ERR-60117"),
+                 t(3, 2, "검색", "검색 오류 ERR-50488 또")]:
+        b.tickets[item["ticket_id"]] = preprocess(item, KEY, b.allow)
+    search = b.new_cluster("incident", ["T-001"])
+    cart = b.new_cluster("incident", ["T-002"])
+    chosen = {"kind": "cluster", "id": search.id, "rep": "T-001"}
+    state = {"candidates": [chosen, {"kind": "cluster", "id": cart.id, "rep": "T-002"}]}
+    assert _merge_targets(b, b.tickets["T-003"], state, chosen, []) == []
