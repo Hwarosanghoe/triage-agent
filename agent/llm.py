@@ -24,8 +24,17 @@ DEFAULT_LLM_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_EMBED_MODEL = "gemini-embedding-001"
 DEFAULT_CACHE_DIR = Path(".cache/llm")
 RETRY_CODES = {429, 500, 503}
-RETRY_DELAYS = (2, 5, 15)
+RETRY_DELAYS = (2, 5, 15, 30, 60)   # 503(서버 혼잡)은 수십 초 이어질 때가 있어 길게 기다림
 EMBED_BATCH = 50
+# 임베딩은 텍스트 1건이 요청 1건으로 세어집니다 (무료 등급 분당 100건). 여유를 두고 분당 90건까지만 보냅니다.
+EMBED_TEXTS_PER_MINUTE = 90
+# Google의 하루 한도는 미국 태평양 시간 자정에 초기화됩니다. 12월은 표준시(UTC-8)라 고정값으로 둡니다
+# (Windows에는 tzdata가 없어 zoneinfo를 쓰지 않음, 서머타임 기간에는 1시간 어긋날 수 있음).
+QUOTA_TZ = dt.timezone(dt.timedelta(hours=-8))
+
+
+def quota_day() -> str:
+    return dt.datetime.now(QUOTA_TZ).date().isoformat()
 
 # 프롬프트에서 본문을 감싸는 구분자. 본문 속 지시문은 따르지 않도록 프롬프트에 명시합니다.
 DATA_OPEN = "<<<TICKET_DATA"
@@ -63,7 +72,7 @@ class LLM:
         daily_limit: int | None = None,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
-        today: Callable[[], str] = lambda: dt.date.today().isoformat(),
+        today: Callable[[], str] = quota_day,
     ):
         self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_LLM_MODEL
         self.embed_model = embed_model or os.environ.get("EMBED_MODEL") or DEFAULT_EMBED_MODEL
@@ -74,6 +83,7 @@ class LLM:
         self._client = client
         self._sleep, self._clock, self._today = sleep, clock, today
         self._last_call: float | None = None
+        self._embed_sent: list[tuple[float, int]] = []   # (보낸 시각, 텍스트 수): 임베딩 분당 건수 제한용
         allow = load_allowlist()
         self._allowed = frozenset(allow.contacts | allow.domains)
 
@@ -111,6 +121,7 @@ class LLM:
         text_of = dict(zip(keys, checked))
         for start in range(0, len(missing), EMBED_BATCH):
             batch = missing[start:start + EMBED_BATCH]
+            self._wait_embed_quota(len(batch))
             result = self._send(
                 lambda: self.client.models.embed_content(model=self.embed_model, contents=[text_of[k] for k in batch]),
                 kind="embed", model=self.embed_model, purpose=purpose, count=len(batch),
@@ -127,7 +138,9 @@ class LLM:
         if not path.exists():
             return 0
         today = self._today()
-        return sum(1 for line in path.read_text(encoding="utf-8").splitlines() if json.loads(line)["date"] == today)
+        # 하루 상한은 판단(생성) 호출만 셉니다. 임베딩은 한도가 따로 있고 캐시되므로 세지 않습니다.
+        return sum(1 for line in path.read_text(encoding="utf-8").splitlines()
+                   if (row := json.loads(line))["date"] == today and row.get("kind", "generate") == "generate")
 
     # ── 내부 ──
     @property
@@ -141,7 +154,7 @@ class LLM:
         return self._client
 
     def _send(self, call: Callable[[], Any], kind: str, model: str, purpose: str, count: int = 1):
-        if self.daily_limit is not None and self.usage_today() >= self.daily_limit:
+        if kind == "generate" and self.daily_limit is not None and self.usage_today() >= self.daily_limit:
             raise DailyLimitReached(f"오늘 호출 상한({self.daily_limit}회)에 닿았습니다. 캐시된 결과만 쓸 수 있습니다.")
         for attempt, delay in enumerate((0, *RETRY_DELAYS)):
             if delay:
@@ -157,6 +170,17 @@ class LLM:
             return result
         raise RuntimeError("재시도 횟수를 넘었습니다")  # pragma: no cover
 
+    def _wait_embed_quota(self, count: int):
+        """최근 60초 안에 보낸 임베딩 텍스트 수 + 이번 건수가 분당 상한을 넘지 않을 때까지 기다립니다."""
+        while True:
+            now = self._clock()
+            self._embed_sent = [(at, n) for at, n in self._embed_sent if now - at < 60]
+            used = sum(n for _, n in self._embed_sent)
+            if not self._embed_sent or used + count <= EMBED_TEXTS_PER_MINUTE:
+                break
+            self._sleep(60 - (now - self._embed_sent[0][0]) + 0.5)
+        self._embed_sent.append((self._clock(), count))
+
     def _wait_turn(self):
         now = self._clock()
         if self._last_call is not None and now - self._last_call < self.min_interval:
@@ -167,7 +191,7 @@ class LLM:
         path = self.cache_dir / "usage.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as file:
-            file.write(json.dumps({"date": self._today(), "kind": kind, "model": model, "purpose": purpose, "texts": count}, ensure_ascii=False) + "\n")
+            file.write(json.dumps({"date": self._today(), "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "kind": kind, "model": model, "purpose": purpose, "texts": count}, ensure_ascii=False) + "\n")
 
     @staticmethod
     def _load_embeddings(path: Path) -> dict[str, list[float]]:

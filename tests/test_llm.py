@@ -96,3 +96,26 @@ def test_하루_상한에_닿으면_새_호출을_막고_캐시는_쓴다(tmp_pa
         llm.generate_json("분류", [MaskedText("second")])
     assert llm.generate_json("분류", [cached]) == {"category": "spam", "clause": "P1.4"}
     assert len(models.generate_calls) == 1
+
+
+def test_임베딩은_분당_건수를_넘지_않게_나눠_보낸다(tmp_path):
+    now = [0.0]
+    waits = []
+
+    def sleep(seconds):
+        waits.append(seconds)
+        now[0] += seconds
+
+    models = FakeModels()
+    llm = LLM(client=SimpleNamespace(models=models), cache_dir=tmp_path, rpm=6000, sleep=sleep, clock=lambda: now[0])
+    llm.embed([MaskedText(f"text {i}") for i in range(135)])
+    assert [len(c) for c in models.embed_calls] == [50, 50, 35]
+    assert len(waits) >= 1 and sum(waits) >= 59     # 두 번째 50건은 1분 창이 비워진 뒤에 보냄
+
+
+def test_하루_상한은_판단_호출만_센다(tmp_path):
+    llm, models = make(tmp_path, daily_limit=1)
+    llm.embed([MaskedText("a"), MaskedText("b")])
+    assert llm.usage_today() == 0
+    llm.generate_json("분류", [MaskedText("first")])
+    assert llm.usage_today() == 1
