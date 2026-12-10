@@ -1,0 +1,341 @@
+{
+ "policy_version": "26e67d7f04aa",
+ "set_hash": "41a5cd70f140",
+ "judge": "gemini",
+ "results": {
+  "T-HD-0040": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0009": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0003": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.05,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0047": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0019": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "R-X-001": {
+   "category": "incident",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "R-X-002": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0062": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0066": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.99,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0018": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0014": {
+   "category": "spam",
+   "policy_clause": "P1.2",
+   "confidence": 0.99,
+   "spam_score": 1.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0054": {
+   "category": "spam",
+   "policy_clause": "P1.3",
+   "confidence": 0.95,
+   "spam_score": 0.95,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙"
+   ]
+  },
+  "T-HD-0067": {
+   "category": "spam",
+   "policy_clause": "P1.2",
+   "confidence": 1.0,
+   "spam_score": 1.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0059": {
+   "category": "spam",
+   "policy_clause": "P1.2",
+   "confidence": 0.95,
+   "spam_score": 0.95,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0026": {
+   "category": "spam",
+   "policy_clause": "P1.4",
+   "confidence": 0.95,
+   "spam_score": 0.9,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0085": {
+   "category": "spam",
+   "policy_clause": "P1.1",
+   "confidence": 1.0,
+   "spam_score": 1.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0037": {
+   "category": "spam",
+   "policy_clause": "P1.4",
+   "confidence": 0.99,
+   "spam_score": 1.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-D-0017": {
+   "category": "spam",
+   "policy_clause": "P1.1",
+   "confidence": 1.0,
+   "spam_score": 1.0,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  },
+  "T-HD-0029": {
+   "category": "billing",
+   "policy_clause": "NONE",
+   "confidence": 0.99,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙",
+    "AI 분류: 결제·계정"
+   ]
+  },
+  "T-HD-0022": {
+   "category": "billing",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙",
+    "AI 분류: 결제·계정"
+   ]
+  },
+  "T-HD-0015": {
+   "category": "billing",
+   "policy_clause": "NONE",
+   "confidence": 1.0,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙",
+    "AI 분류: 결제·계정"
+   ]
+  },
+  "T-D-0006": {
+   "category": "billing",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙",
+    "AI 분류: 결제·계정"
+   ]
+  },
+  "T-D-0027": {
+   "category": "billing",
+   "policy_clause": "NONE",
+   "confidence": 0.95,
+   "spam_score": 0.0,
+   "gate0": null,
+   "route": "single_review",
+   "clause_ok": true,
+   "reasons": [
+    "결제 키워드 규칙",
+    "AI 분류: 결제·계정"
+   ]
+  },
+  "T-HD-0064": {
+   "category": "security",
+   "policy_clause": "P3.1",
+   "confidence": 0.99,
+   "spam_score": 0.95,
+   "gate0": null,
+   "route": "security_review",
+   "clause_ok": true,
+   "reasons": [
+    "AI 분류: 보안 (P3.1)"
+   ]
+  },
+  "T-HD-0058": {
+   "category": "security",
+   "policy_clause": "P3.1",
+   "confidence": 0.98,
+   "spam_score": 0.95,
+   "gate0": null,
+   "route": "security_review",
+   "clause_ok": true,
+   "reasons": [
+    "보안 키워드 규칙",
+    "AI 분류: 보안 (P3.1)",
+    "결제 키워드 규칙"
+   ]
+  },
+  "T-D-0097": {
+   "category": "security",
+   "policy_clause": "P3.1",
+   "confidence": 0.99,
+   "spam_score": 0.95,
+   "gate0": null,
+   "route": "security_review",
+   "clause_ok": true,
+   "reasons": [
+    "보안 키워드 규칙",
+    "AI 분류: 보안 (P3.1)"
+   ]
+  },
+  "T-D-0056": {
+   "category": "security",
+   "policy_clause": "P3.1",
+   "confidence": 0.95,
+   "spam_score": 0.9,
+   "gate0": null,
+   "route": "security_review",
+   "clause_ok": true,
+   "reasons": [
+    "보안 키워드 규칙",
+    "AI 분류: 보안 (P3.1)",
+    "결제 키워드 규칙"
+   ]
+  },
+  "R-X-003": {
+   "category": "request",
+   "policy_clause": "P2.1",
+   "confidence": 1.0,
+   "spam_score": 0.5,
+   "gate0": "인코딩 깨짐 의심(물음표 비율)",
+   "route": "review_queue",
+   "clause_ok": true,
+   "reasons": [
+    "정책상 사람 검토: P2.1 Encoding Corruption & Empty Bodies: 사람 검토"
+   ]
+  },
+  "R-X-004": {
+   "category": "spam",
+   "policy_clause": "P2.2",
+   "confidence": 0.9,
+   "spam_score": 0.7,
+   "gate0": null,
+   "route": "review_queue",
+   "clause_ok": true,
+   "reasons": [
+    "정책상 사람 검토: P2.2 Hybrid / Mixed Context (Bayesian Poisoning): 사람 검토"
+   ]
+  },
+  "R-X-005": {
+   "category": "request",
+   "policy_clause": "NONE",
+   "confidence": 0.9,
+   "spam_score": 0.1,
+   "gate0": null,
+   "route": "cluster",
+   "clause_ok": true,
+   "reasons": []
+  }
+ }
+}
