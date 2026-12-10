@@ -516,6 +516,10 @@ python -m agent.run --batch data/dev/tickets.jsonl --pool data/dev/posts.jsonl  
 python -m agent.run --batch data/dev/tickets.jsonl --pool data/dev/posts.jsonl --mode gemini    # Gemini 모드
 #   → logs/runs/dev-<모드>.json (전체 결과, 마스킹된 값만), logs/runs/dev-<모드>.md (아침 브리핑)
 
+# 묶음 검토 화면 (Python 표준 라이브러리, 추가 설치 없음) → http://127.0.0.1:8000
+python -m app.server --run logs/runs/dev-gemini.json            # 검토 기록은 tracker/triage.db (git 제외)
+#   --reset: 이 실행 결과의 검토 기록을 지우고 처음 상태로. 화면 위쪽에서 다른 실행 결과로 바꿀 수 있음
+
 python -m scripts.eval.eval_clusters --run logs/runs/dev-gemini.json --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl
 
 # 정책을 고치기 전: 정책 변경 재확인 (6절). 반영 보류·검토 필요면 사람 확인 전까지 docs/spam_policy.md를 바꾸지 않음
