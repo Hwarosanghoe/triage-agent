@@ -60,16 +60,18 @@ class RuleJudge:
     def classify(self, p: Prepared) -> dict:
         text = p.text
         if security_rule(text):
-            return {"category": "security", "policy_clause": "P3.1", "confidence": 0.8, "reason": "보안 키워드"}
+            return {"category": "security", "policy_clause": "P3.1", "confidence": 0.8, "spam_score": 0.5, "reason": "보안 키워드"}
         if billing_rule(text):
-            return {"category": "billing", "policy_clause": "NONE", "confidence": 0.8, "reason": "결제 키워드"}
+            return {"category": "billing", "policy_clause": "NONE", "confidence": 0.8, "spam_score": 0.1, "reason": "결제 키워드"}
         has_trace = any(m.kind in RULE_BUNDLE_KINDS for m in p.markers)
         if _PROMO.search(text) and (has_trace or len(_PROMO.findall(text)) >= 2):
             clause = next((c for c, pattern in _THEMES if pattern.search(text)), "P1.4")
-            return {"category": "spam", "policy_clause": clause, "confidence": 0.7, "reason": "광고 키워드와 흔적"}
+            return {"category": "spam", "policy_clause": clause, "confidence": 0.7, "spam_score": 0.8, "reason": "광고 키워드와 흔적"}
         if _INCIDENT.search(text) or p.kinds("error_code"):
-            return {"category": "incident", "policy_clause": "NONE", "confidence": 0.6, "reason": "장애 키워드"}
-        return {"category": "request", "policy_clause": "NONE", "confidence": 0.6, "reason": "기본값: 일반 문의"}
+            return {"category": "incident", "policy_clause": "NONE", "confidence": 0.6, "spam_score": 0.2, "reason": "장애 키워드"}
+        # 광고 단어가 하나라도 있으면 스팸 점수를 조금 올립니다(규칙 모드의 키워드 기준선)
+        score = 0.4 if _PROMO.search(text) else 0.2
+        return {"category": "request", "policy_clause": "NONE", "confidence": 0.6, "spam_score": score, "reason": "기본값: 일반 문의"}
 
     def same_cluster(self, new: Prepared, rep: Prepared, cluster_type: str) -> dict:
         shared_codes = {m.value for m in new.kinds("error_code")} & {m.value for m in rep.kinds("error_code")}
@@ -139,5 +141,9 @@ def _num(value) -> float:
 def _clean_classify(out: dict, allowed: list[str] | None = None) -> dict:
     category = out.get("category") if out.get("category") in prompts.CATEGORIES else "request"
     clause = out.get("policy_clause") if out.get("policy_clause") in (allowed or prompts.CLAUSES) else "NONE"
-    return {"category": category, "policy_clause": clause, "confidence": _num(out.get("confidence")),
-            "reason": str(out.get("reason") or "")}
+    confidence = _num(out.get("confidence"))
+    # spam_score가 없으면(예전 캐시 등) 분류와 확신도로 대신 만듭니다
+    fallback = confidence if category == "spam" else 1.0 - confidence
+    spam_score = _num(out["spam_score"]) if out.get("spam_score") is not None else fallback
+    return {"category": category, "policy_clause": clause, "confidence": confidence,
+            "spam_score": round(spam_score, 4), "reason": str(out.get("reason") or "")}

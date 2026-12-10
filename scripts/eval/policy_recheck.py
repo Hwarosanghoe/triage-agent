@@ -24,9 +24,10 @@ from typing import Callable
 
 from agent.judges import GeminiJudge, RuleJudge
 from agent.markers import preprocess, pseudonym_key
-from agent.nodes.check_policy_clause import decide_route
+from agent.conformal import load_verifier
+from agent.nodes.check_policy_clause import decide_route, gate2
 from agent.policy import policy_version
-from agent.rules import load_allowlist
+from agent.rules import encoding_broken, load_allowlist
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SET = ROOT / "data" / "recheck" / "recheck_set.jsonl"
@@ -41,6 +42,7 @@ METRICS = {
     "billing_leaked": "c. 결제·계정 건이 묶음 경로로 샌 건수 (항상 0)",
     "phishing_security": "d. 피싱이 보안 경로로 간 건수",
     "clause_failed": "e. 조항 확인 실패 건수",
+    "review_load": "g. 검토 큐로 간 건수 (검수 부담, 참고 · 판정에 안 씀)",
 }
 
 
@@ -67,11 +69,29 @@ def evaluate(rows: list[dict], policy_path: Path, judge, key: str) -> dict[str, 
     out = {}
     for row in rows:
         prepared = preprocess({k: row.get(k) for k in AGENT_FIELDS}, key, allow)
-        result = judge.classify(prepared)
+        broken = encoding_broken(prepared.body)   # 사전 안전 필터(Gate 0): 에이전트와 같이 AI를 부르지 않음
+        result = ({"category": "request", "policy_clause": "P2.1", "confidence": 1.0, "spam_score": 0.5} if broken
+                  else judge.classify(prepared))
+        # 통계 검증(Gate 2)은 여기서 하지 않고 apply_gate2에서 정책 버전별 기준선으로 따로 적용합니다(결과 재사용을 위해)
         route = decide_route(prepared.text, result["category"], result["policy_clause"], result["confidence"], policy_path)
         out[row["ticket_id"]] = {"category": result["category"], "policy_clause": result["policy_clause"],
-                                 "confidence": result["confidence"], "route": route["route"],
+                                 "confidence": result["confidence"], "spam_score": result.get("spam_score"),
+                                 "gate0": broken, "route": route["route"],
                                  "clause_ok": route["clause_ok"], "reasons": route["reasons"]}
+    return out
+
+
+def apply_gate2(results: dict[str, dict], verifier) -> dict[str, dict]:
+    """묶음 경로로 가던 건 중 통계 검증이 확정하지 못한 건을 검토 큐로 바꿉니다. 기준선이 없으면 그대로."""
+    out = {}
+    for ticket_id, r in results.items():
+        r = dict(r)
+        if r["route"] == "cluster" and verifier is not None:
+            check = gate2(r["category"], r.get("spam_score"), verifier, rule_backed=False)
+            if check and check["status"] != "SKIPPED" and not check["confirmed"]:
+                r["route"] = "review_queue"
+                r["reasons"] = r["reasons"] + ["통계 검증 미확정"]
+        out[ticket_id] = r
     return out
 
 
@@ -105,6 +125,8 @@ def metrics(rows: list[dict], results: dict[str, dict]) -> dict[str, int]:
             count["phishing_security"] += 1
         if not r["clause_ok"]:
             count["clause_failed"] += 1
+        if r["route"] == "review_queue":
+            count["review_load"] += 1
     return count
 
 
@@ -138,15 +160,23 @@ def changed(rows: list[dict], before: dict, after: dict) -> list[dict]:
 
 
 def recheck(rows, baseline: Path, candidate: Path, make_judge, key: str, results_dir: Path = RESULTS_DIR,
-            tag: str = "gemini") -> dict:
+            tag: str = "gemini", calibration_dir: Path | None = None) -> dict:
+    from agent.conformal import CALIBRATION_DIR
+    calibration_dir = calibration_dir or CALIBRATION_DIR
     before, reused_before = cached_evaluate(rows, baseline, make_judge, key, results_dir, tag)
     after, reused_after = cached_evaluate(rows, candidate, make_judge, key, results_dir, tag)
+    # 통계 검증 기준선은 정책 버전마다 따로입니다. 새 정책에 기준선이 없으면 반영 전에 재보정이 필요합니다.
+    v_before, v_after = (load_verifier(policy_version(p), tag, calibration_dir) for p in (baseline, candidate))
+    before, after = apply_gate2(before, v_before), apply_gate2(after, v_after)
+    calibration = {side: ({k: len(s) for k, s in v.scores.items()} if v else None)
+                   for side, v in (("before", v_before), ("after", v_after))}
     m_before, m_after = metrics(rows, before), metrics(rows, after)
     decision, reasons = verdict(m_before, m_after)
     return {"baseline": {"path": str(baseline), "version": policy_version(baseline), "reused": reused_before},
             "candidate": {"path": str(candidate), "version": policy_version(candidate), "reused": reused_after},
             "set": {"rows": len(rows), "hash": set_hash(rows)}, "judge": tag,
             "metrics_before": m_before, "metrics_after": m_after, "verdict": decision, "verdict_reasons": reasons,
+            "calibration": calibration,
             "changed": changed(rows, before, after)}
 
 
@@ -160,6 +190,12 @@ def to_markdown(report: dict, date: str) -> str:
     lines += [f"- {r}" for r in report["verdict_reasons"]] or ["- 판정 규칙에 걸린 항목 없음"]
     if report["verdict"] != OK:
         lines += ["", "> 사람이 확인하기 전에는 `docs/spam_policy.md`를 바꾸지 않습니다."]
+    cal = report.get("calibration", {})
+    show = lambda c: f"있음 (스팸 {c['spam']}, 정상 {c['legitimate']})" if c else "없음"  # noqa: E731
+    lines += ["", f"- 통계 검증 기준선: 이전 정책 {show(cal.get('before'))}, 새 정책 {show(cal.get('after'))}"]
+    if cal and not cal.get("after"):
+        lines.append("  - 새 정책에는 기준선이 없어 통계 검증 없이 비교했습니다. 반영하려면 새 정책으로 개발용을 다시 돌려 "
+                     "기준선을 다시 만듭니다(재보정, `scripts/eval/build_calibration.py`).")
     lines += ["", "| 항목 | 이전 | 이후 |", "|---|---|---|"]
     for name, label in METRICS.items():
         lines.append(f"| {label} | {report['metrics_before'][name]} | {report['metrics_after'][name]} |")

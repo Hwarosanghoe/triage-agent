@@ -59,6 +59,7 @@ class Batch:
     vectors: dict[str, list[float]] = field(default_factory=dict)  # 임베딩 (Gemini 모드)
     log: list[dict] = field(default_factory=list)
     cluster_seq: int = 0
+    verifier: object | None = None   # 통계 검증 기준선 (agent/conformal.py). 없으면 건너뛰고 경고
 
     # ── 입력 ──
     def index_pool(self, posts: list[dict]) -> None:
@@ -110,6 +111,16 @@ class Batch:
     def rule_keys(self, ids: list[str], source: dict[str, Prepared] | None = None) -> set[str]:
         source = source or self.tickets
         return {m.key for i in ids for m in source[i].markers if m.kind in RULE_BUNDLE_KINDS}
+
+    def shares_rule_keys(self, ticket_id: str) -> bool:
+        """허용 목록이 아닌 연락처·추천 코드·링크 가명을 다른 건이나 게시글 풀과 공유하는지 (규칙 묶기 근거)."""
+        mine = self.rule_keys([ticket_id])
+        if not mine:
+            return False
+        if any(key in self.pool_index for key in mine):
+            return True
+        others = [t for t in self.tickets if t != ticket_id]
+        return bool(mine & self.rule_keys(others))
 
 
 def cosine(a: list[float], b: list[float]) -> float:

@@ -39,6 +39,9 @@ class TicketState(TypedDict, total=False):
     category: str
     policy_clause: str
     confidence: float
+    spam_score: float
+    gate0: str | None
+    conformal: dict | None
     classify_reason: str
     security_rule: bool
     billing_rule: bool

@@ -21,6 +21,8 @@ INCIDENT_WINDOW_HOURS = 3     # 장애 묶기 시간 범위 (임시값, DECISION
 MAX_CANDIDATES = 3            # AI에 묻는 후보 수
 CONFIDENCE_MIN = 0.6          # 확신도 기준: 이보다 낮은 분류·같은 묶음 판단은 검토 큐로 (임시값)
 WARN_SIMILARITY = 0.9         # 임베딩 경고: 캠페인 글이 정상 문의와 이 이상 비슷하면 경고 (임시값, 코사인)
+CONFORMAL_ALPHA = 0.1         # 통계 검증(Gate 2) 유의수준: p-value가 이 값보다 큰 분류만 예측 집합에 넣음
+CONFORMAL_MIN = 10            # 통계 검증 기준선을 만들 때 분류(스팸·정상)마다 필요한 최소 건수
 
 # ── 흔적 종류 (docs/data_schema.md "흔적 종류" 표) ──
 # 가명 처리하는 종류
@@ -132,6 +134,22 @@ SECURITY_PATTERN = re.compile(
     r"log\s?in\s+(?:at|here)\b.{0,40}(?:password|username)",
     re.I,
 )
+
+
+def encoding_broken(text: str) -> str | None:
+    """사전 안전 필터(Gate 0): 빈 본문·인코딩 깨짐이면 이유를, 아니면 None. AI를 부르지 않고 사람 검토(P2.1)로 보냅니다.
+
+    박재현 님의 policy_engine 사전 필터와 같은 기준입니다: 대체 문자(U+FFFD) 2개 이상,
+    또는 10자 이상인데 물음표가 30%를 넘음.
+    """
+    body = (text or "").strip()
+    if not body:
+        return "본문이 비어 있음"
+    if body.count("\ufffd") >= 2:
+        return "인코딩 깨짐(대체 문자)"
+    if len(body) >= 10 and body.count("?") / len(body) > 0.3:
+        return "인코딩 깨짐 의심(물음표 비율)"
+    return None
 
 
 def billing_rule(text: str) -> bool:

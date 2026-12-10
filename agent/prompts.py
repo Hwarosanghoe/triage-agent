@@ -40,7 +40,9 @@ def classify_instruction(policy_path: Path = POLICY_PATH) -> str:
 판단은 이 조항 본문을 기준으로 합니다.
 {clause_table(policy_path)}
 - 정상 문의에 수상한 링크·광고가 섞여 있거나(P2.2), 인코딩이 깨졌거나 본문이 비었거나(P2.1), 판단이 애매하면(P2.3) 해당 P2 조항을 대세요.
-- confidence는 0~1 사이 확신도입니다. reason은 한국어 한 문장입니다."""
+- confidence는 고른 분류에 대한 0~1 확신도입니다.
+- spam_score는 분류와 별도로, 이 글이 스팸·광고일 가능성입니다(0 = 확실히 정상, 1 = 확실히 스팸, 애매하면 0.5 근처).
+- reason은 한국어 한 문장입니다."""
 
 
 def classify_schema(policy_path: Path = POLICY_PATH) -> dict:
@@ -50,9 +52,10 @@ def classify_schema(policy_path: Path = POLICY_PATH) -> dict:
             "category": {"type": "STRING", "enum": CATEGORIES},
             "policy_clause": {"type": "STRING", "enum": clauses(policy_path)},
             "confidence": {"type": "NUMBER"},
+            "spam_score": {"type": "NUMBER"},
             "reason": {"type": "STRING"},
         },
-        "required": ["category", "policy_clause", "confidence", "reason"],
+        "required": ["category", "policy_clause", "confidence", "spam_score", "reason"],
     }
 
 

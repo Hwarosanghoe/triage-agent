@@ -102,10 +102,42 @@ def evaluate(run: dict, truth: list[dict], pool_truth: list[dict]) -> dict:
     values = {v for t in truth + pool_truth for v in t.get("sensitive_values") or []}
     leaks = sorted(v for v in values if v.lower() in dump)
     out["sensitive_leak"] = {"values": len(values), "leaked": len(leaks)}
+    out["spam_gate"] = spam_gate(by_id, results)
     # 6. 판단 수
     out["decisions"] = {"tickets": len(results), "clusters": len(run["clusters"]),
                         "singles": sum(1 for r in results.values() if not r.get("cluster_id"))}
     return {"metrics": out, "errors": {k: v for k, v in errors.items() if v}}
+
+
+def spam_gate(by_id: dict[str, dict], results: dict[str, dict]) -> dict:
+    """스팸/정상 자동 판정 지표 (박재현 님 evaluate.py와 같은 정의).
+
+    정답이 스팸이거나 정상(일반 문의·장애)인 건만 봅니다. 보안 경로는 따로 세고, 검토 큐로 간 건은 사람에게
+    넘긴 것(기권)으로 봅니다. 나머지는 AI 분류가 스팸이면 스팸 판정, 아니면 정상 판정입니다.
+    - FPR: 정상 문의를 스팸으로 자동 판정한 비율 / coverage: 자동 판정 비율 / selective_risk: 자동 판정 중 틀린 비율
+    """
+    c = Counter()
+    for tid, t in by_id.items():
+        truth = {"spam": "spam", "request": "legitimate", "incident": "legitimate"}.get(t.get("category"))
+        if not truth:
+            continue
+        r = results.get(tid, {})
+        c["total"] += 1
+        if r.get("route") == "security_review":
+            c["security"] += 1
+            continue
+        if r.get("route") == "review_queue":
+            c["review"] += 1
+            continue
+        pred = "spam" if r.get("category") == "spam" else "legitimate"
+        c[{("spam", "spam"): "TP", ("spam", "legitimate"): "FP", ("legitimate", "legitimate"): "TN",
+           ("legitimate", "spam"): "FN"}[(pred, truth)]] += 1
+    auto = c["TP"] + c["FP"] + c["TN"] + c["FN"]
+    div = lambda a, b: round(a / b, 3) if b else None  # noqa: E731
+    return {**{k: c[k] for k in ("total", "TP", "FP", "TN", "FN", "review", "security")},
+            "precision": div(c["TP"], c["TP"] + c["FP"]), "recall": div(c["TP"], c["TP"] + c["FN"]),
+            "FPR": div(c["FP"], c["FP"] + c["TN"]), "coverage": div(auto, c["total"]),
+            "selective_risk": div(c["FP"] + c["FN"], auto)}
 
 
 def main() -> None:

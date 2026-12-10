@@ -42,6 +42,7 @@
 - 판정은 코드, 해석은 AI. 승인 필요 여부, 묶음 처리 금지, 큐·우선순위 배정, 행동 결정은 `agent/rules.py`와 `decide_action`의 규칙으로 정합니다. AI 출력으로 이 규칙을 우회하지 않습니다.
 - **판단 순서: 보안이 결제보다 먼저.** 보안 키워드 규칙(`security_rule`)이나 AI의 보안 분류·P3.x 조항에 걸리면 결제 규칙에 걸려도 `security_review`로 보내고, 결제 표시는 함께 남깁니다(`rules.single_route`). 피싱은 결제 단어를 자주 쓰기 때문입니다.
 - 결제·계정: 보안이 아닌 건 중 키워드 규칙(`billing_rule`)과 AI 분류 중 **하나라도** 해당하면 묶음에 넣지 않고 `single_review`로 보냅니다.
+- **이중 검증(Dual-Gate, 박재현 님 설계)**: Gate 0(빈 본문·인코딩 깨짐 → AI 없이 P2.1)과 Gate 2(분할 컨포멀 통계 검증, `agent/conformal.py`)는 규칙입니다. Gate 2 기준선(`data/calibration/<정책 버전>_<모드>.json`)은 **개발용 실행 결과와 개발용 정답으로만** `scripts/eval/build_calibration.py`가 만듭니다. 시험지와 `report_data`의 `calibration.json`은 쓰지 않습니다. 에이전트는 정답이 아니라 점수 기준선만 읽습니다.
 - 스팸·보안 분류에는 정책 조항 번호가 있어야 합니다. `check_policy_clause`가 번호의 존재와 결론(SPAM·HUMAN_REVIEW·SECURITY_ESCALATION)이 분류와 맞는지 확인하고, 실패하면 검토 큐로 보냅니다.
 - 정책의 `SPAM`은 "스팸으로 분류"입니다. 자동 삭제·격리는 하지 않습니다.
 - **정책 변경 재확인**: `docs/spam_policy.md`를 고치기 전에 `python -m scripts.eval.policy_recheck --baseline docs/spam_policy.md --candidate <새 정책>`을 돌립니다. 판정이 "반영 보류"나 "검토 필요"면 사람이 확인하기 전에는 `docs/spam_policy.md`를 바꾸지 않습니다. 정책 버전(내용 해시)은 실행 결과·로그·분류 캐시 키에 남깁니다. 재확인 세트(`data/recheck/recheck_set.jsonl`)는 고정이며 바꾸면 `DECISION_LOG.md`에 기록합니다.
@@ -69,6 +70,8 @@
 | 장애 묶기 시간 범위 | 3시간 **(임시)** | `judge_same_cluster` 후보 범위 |
 | 확신도 기준 | 0.6 **(임시)** — 이보다 낮은 분류·같은 묶음 판단은 검토 큐 | `check_policy_clause`, `verify` |
 | 임베딩 경고 기준 | 코사인 0.9 **(임시)** | `embedding_check` |
+| 통계 검증 유의수준 | 0.1 (p-value가 이보다 큰 분류만 예측 집합) | `conformal`, `check_policy_clause` |
+| 통계 검증 기준선 최소 건수 | 분류(스팸·정상)마다 10건 | `build_calibration` |
 
 코드에서는 이 값들을 `agent/rules.py`의 상수로만 씁니다. 숫자를 바꾸면 README와 이 표도 같이 고칩니다. **(임시)** 값은 `data/dev/`로 확인한 뒤 확정하고 `DECISION_LOG.md`에 남깁니다.
 
@@ -90,9 +93,11 @@
 
 ```
 normalize → extract_markers → pseudonymize → mask_pii → security_rule + billing_rule + classify → check_policy_clause
+  (Gate 0: 빈 본문·인코딩 깨짐이면 classify가 AI를 부르지 않고 P2.1)
   → (보안: 키워드 규칙 또는 AI 보안·P3.x) security_review   ← 결제보다 먼저, 결제 표시는 유지
   → (결제·계정: 키워드 규칙 또는 AI) single_review
-  → (P2.x, 조항 확인 실패) review_queue
+  → (P2.x, 조항 확인 실패, 확신도 낮음) review_queue
+  → (Gate 2: 통계 검증 미확정, 흔적 공유 스팸·기준선 없음은 건너뜀) review_queue
   → (그 외) retrieve_candidates → judge_same_cluster → verify → find_unreported
            → embedding_check → route_queue → decide_action → draft_message → review_queue
 배치 종료 후: link_related (선택, 결제 건 ↔ 장애 묶음 연결만, 합류 안 함)
@@ -109,6 +114,7 @@ normalize → extract_markers → pseudonymize → mask_pii → security_rule + 
 - `agent/llm.py`: Gemini 호출 창구. 판단과 임베딩 모든 호출은 이곳을 거칩니다 (마스킹 검사, 응답·임베딩 파일 캐시, 호출 제한, 429 재시도, 사용량 기록, JSON 파싱).
 - `agent/safety.py`: 마스킹 검사 (`MaskedText`, `assert_masked`). `agent/allowlist.json`: 허용 목록
 - `agent/prompts.py`: 프롬프트 모음. `agent/policy.py`: 정책 문서 조항 번호·본문 파싱, 조항 확인, 정책 버전(내용 해시)
+- `agent/conformal.py`: 통계 검증(Gate 2). `scripts/eval/build_calibration.py`: 기준선 만들기. `data/calibration/`: 정책 버전별 기준선
 - `scripts/eval/policy_recheck.py`: 정책 변경 재확인. `scripts/data/make_recheck.py`: 재확인 세트 생성(고정). `data/recheck/`: 재확인 세트, 직접 쓴 예시, 시연용 과한 정책(`policy_overbroad.md`), 정책 버전별 결과
 - `agent/judges.py`: AI 판단 네 가지의 두 구현. `GeminiJudge`(llm.py 경유)와 `RuleJudge`(AI 없이 규칙, 테스트·호출 절약·키워드 기준선)
 - `agent/batch.py`: 배치 공유 상태(묶음, 게시글 풀 색인). 원래 입력은 `inbox`에만 잠시 있고 전처리 노드가 꺼내 씀

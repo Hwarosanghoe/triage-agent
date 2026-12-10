@@ -15,6 +15,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from .batch import AGENT_FIELDS, Batch, parse_time
+from .conformal import calibration_path, load_verifier
 from .graph import build_graph
 from .judges import GeminiJudge, RuleJudge, jaccard, words
 from .markers import KIND_LABELS, label, pseudonym_key
@@ -33,8 +34,9 @@ def read_jsonl(path: Path) -> list[dict]:
     return [{k: row.get(k) for k in AGENT_FIELDS} for row in rows]   # 정답 필드는 읽자마자 버림
 
 
-def run_batch(tickets: list[dict], posts: list[dict], key: str, judge=None, embed: bool = False) -> Batch:
-    batch = Batch(key=key, judge=judge or RuleJudge())
+def run_batch(tickets: list[dict], posts: list[dict], key: str, judge=None, embed: bool = False,
+              verifier=None) -> Batch:
+    batch = Batch(key=key, judge=judge or RuleJudge(), verifier=verifier)
     batch.index_pool(posts)
     graph = build_graph()
     config = {"configurable": {"batch": batch}}
@@ -159,7 +161,8 @@ def to_brief(batch: Batch, meta: dict) -> str:
     singles = [t for t, r in results.items() if not r.get("cluster_id")]
     routes = Counter(r["route"] if not r.get("cluster_id") else "cluster" for r in results.values())
     decisions = len(batch.clusters) + len([t for t in singles if results[t]["route"] != "cluster"])
-    lines = [f"# 아침 브리핑 ({meta['name']}, {meta['mode']} 모드, 정책 버전 {meta.get('policy_version', '-')})", "",
+    gate = {"on": "켬", "off": "끔", "no_calibration": "기준선 없음(건너뜀)"}.get(meta.get("conformal", {}).get("status"), "-")
+    lines = [f"# 아침 브리핑 ({meta['name']}, {meta['mode']} 모드, 정책 버전 {meta.get('policy_version', '-')}, 통계 검증 {gate})", "",
              f"밤사이 들어온 {len(results)}건 → 묶음 {len(batch.clusters)}개 + 개별 {len(singles)}건. "
              f"**오늘 승인할 결정: {decisions}번** (묶음 {len(batch.clusters)}, 보안 {routes['security_review']}, "
              f"결제·계정 {routes['single_review']}, 검토 큐 {routes['review_queue']})", ""]
@@ -199,6 +202,7 @@ def main() -> None:
     parser.add_argument("--mode", choices=["rule", "gemini"], default="rule")
     parser.add_argument("--name")
     parser.add_argument("--out", type=Path, default=ROOT / "logs" / "runs")
+    parser.add_argument("--no-conformal", action="store_true", help="통계 검증(Gate 2)을 끄고 실행 (켠 것과 비교용)")
     args = parser.parse_args()
     for path in (args.batch, args.pool):
         if path and "golden" in Path(path).parts:
@@ -207,11 +211,18 @@ def main() -> None:
     posts = read_jsonl(args.pool) if args.pool else []
     judge = GeminiJudge() if args.mode == "gemini" else RuleJudge()
     usage_before = judge.llm.usage_today() if args.mode == "gemini" else 0
-    batch = run_batch(tickets, posts, pseudonym_key(), judge, embed=args.mode == "gemini")
+    version = policy_version(judge.policy_path)
+    verifier = None if args.no_conformal else load_verifier(version, args.mode)
+    conformal = ({"status": "off"} if args.no_conformal else
+                 {"status": "no_calibration", "expected": str(calibration_path(version, args.mode).relative_to(ROOT))}
+                 if verifier is None else
+                 {"status": "on", "alpha": verifier.alpha, "counts": {k: len(v) for k, v in verifier.scores.items()},
+                  "built_from": verifier.meta.get("built_from")})
+    batch = run_batch(tickets, posts, pseudonym_key(), judge, embed=args.mode == "gemini", verifier=verifier)
     name = args.name or args.batch.parent.name
     meta = {"name": name, "mode": args.mode, "batch": str(args.batch), "pool": str(args.pool) if args.pool else None,
             "tickets": len(tickets), "posts": len(posts), "pseudonym_show": PSEUDONYM_SHOW_LEN,
-            "policy_version": policy_version(judge.policy_path),
+            "policy_version": version, "conformal": conformal,
             "ai_calls": (judge.llm.usage_today() - usage_before) if args.mode == "gemini" else 0}
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / f"{name}-{args.mode}"
@@ -219,7 +230,8 @@ def main() -> None:
     brief = to_brief(batch, meta)
     stem.with_suffix(".md").write_text(brief, encoding="utf-8")
     print(brief.split("\n\n")[1])
-    print(f"결과: {stem}.json, {stem}.md (AI 호출 {meta['ai_calls']}회, 정책 버전 {meta['policy_version']})")
+    print(f"결과: {stem}.json, {stem}.md (AI 호출 {meta['ai_calls']}회, 정책 버전 {meta['policy_version']}, "
+          f"통계 검증 {conformal['status']})")
 
 
 if __name__ == "__main__":

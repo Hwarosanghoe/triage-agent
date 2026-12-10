@@ -56,7 +56,8 @@ function items() {
 function render() {
   const meta = data.meta;
   $('run-context').textContent = meta.name + ' · ' + meta.mode + ' 모드';
-  $('policy-footer').textContent = '정책 버전 ' + (meta.policy_version ?? '기록 없음') + ' · 실행 ' + data.run;
+  const gate = { on: '통계 검증 켬', off: '통계 검증 끔', no_calibration: '통계 검증 기준선 없음(건너뜀)' }[meta.conformal?.status] ?? '통계 검증 기록 없음';
+  $('policy-footer').textContent = '정책 버전 ' + (meta.policy_version ?? '기록 없음') + ' · ' + gate + ' · 실행 ' + data.run;
   const pending = data.clusters.filter(c => c.status === 'pending').length + singles().filter(t => t.status === 'pending').length;
   $('metrics').innerHTML = [
     ['접수 건', data.tickets.length],
@@ -166,9 +167,19 @@ function renderCluster(c) {
     '</div>' + history(c.history);
 }
 
+// 통계 검증(Gate 2, 박재현 님 Dual-Gate) 결과를 한 줄로
+function conformalText(t) {
+  if (t.gate0) return '사전 안전 필터: ' + t.gate0;
+  const c = t.conformal;
+  if (!c) return '대상 아님';
+  if (c.status === 'SKIPPED') return '건너뜀 (' + c.skip + ')';
+  return (c.confirmed ? '확정' : '미확정') + ' · 예측 {' + (c.prediction_set.join('·') || '없음') + '} · p 스팸 ' + c.p_values.spam + ' / 정상 ' + c.p_values.legitimate;
+}
+
 function renderSingle(t) {
   const flags = [['보안 키워드 규칙', t.security_rule ? '해당' : '해당 없음'], ['결제·계정 키워드 규칙', t.billing_rule ? '해당' : '해당 없음'],
-    ['1차 분류', t.category_ko + ' (확신도 ' + (t.confidence ?? '-') + ')'], ['정책 조항', (t.policy_clause ?? '-') + (t.clause_ok ? '' : ' · 확인 실패')]];
+    ['1차 분류', t.category_ko + ' (확신도 ' + (t.confidence ?? '-') + ')'], ['정책 조항', (t.policy_clause ?? '-') + (t.clause_ok ? '' : ' · 확인 실패')],
+    ['스팸 점수', t.spam_score ?? '-'], ['통계 검증', conformalText(t)]];
   const reasons = t.split_from ? ['검토자가 ' + t.split_from + ' 묶음에서 뺀 건입니다.', ...t.reasons] : t.reasons;
   return '<header class="detail-head"><div class="detail-meta"><strong>' + t.ticket_id + '</strong><time>' + date(t.created_at) + ' KST</time>' +
     tag(t.category_ko, t.category) + tag('우선순위 ' + t.priority, t.priority) + tag(t.queue) + tag(statusNames[t.status], t.status) + '</div>' +
