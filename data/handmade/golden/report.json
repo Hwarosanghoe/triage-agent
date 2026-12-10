@@ -1,0 +1,22 @@
+{
+  "set": "golden",
+  "seed": 20261210,
+  "queue": 67,
+  "post_pool": 10,
+  "counts": {
+    "CMP-A": 12,
+    "CMP-B": 6,
+    "CMP-C": 5,
+    "INC-A": 11,
+    "INC-B": 5,
+    "NEAR-A": 2,
+    "REP-A": 6,
+    "billing": 6,
+    "event_code": 5,
+    "official_contact": 4,
+    "phishing": 4,
+    "sensitive": 6,
+    "single_spam": 5
+  },
+  "shortfall": []
+}
