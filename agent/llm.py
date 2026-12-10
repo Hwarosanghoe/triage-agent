@@ -88,11 +88,14 @@ class LLM:
         self._allowed = frozenset(allow.contacts | allow.domains)
 
     # ── 공개 함수 ──
-    def generate_json(self, instruction: str, data: list[MaskedText], schema: dict | None = None, purpose: str = "") -> dict:
-        """instruction은 prompts.py의 고정 문구, data는 마스킹된 본문입니다. JSON 응답을 dict로 돌려줍니다."""
+    def generate_json(self, instruction: str, data: list[MaskedText], schema: dict | None = None, purpose: str = "",
+                      cache_tag: str = "") -> dict:
+        """instruction은 prompts.py의 고정 문구, data는 마스킹된 본문입니다. JSON 응답을 dict로 돌려줍니다.
+        cache_tag는 캐시 키에 더할 값입니다 (예: 분류는 정책 버전)."""
         checked = [assert_masked(part, self._allowed) for part in data]
         contents = "\n".join(f"{DATA_OPEN}\n{part}\n{DATA_CLOSE}" for part in checked)
-        key = _sha("gen", self.model, instruction, contents, json.dumps(schema, sort_keys=True, ensure_ascii=False))
+        key = _sha("gen", self.model, instruction, contents, json.dumps(schema, sort_keys=True, ensure_ascii=False),
+                   *([cache_tag] if cache_tag else []))   # 태그가 없으면 예전 키와 같게 (기존 캐시 유지)
         path = self.cache_dir / "gen" / f"{key}.json"
         if path.exists():
             return json.loads(path.read_text(encoding="utf-8"))["response"]

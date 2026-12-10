@@ -44,6 +44,7 @@
 - 결제·계정: 보안이 아닌 건 중 키워드 규칙(`billing_rule`)과 AI 분류 중 **하나라도** 해당하면 묶음에 넣지 않고 `single_review`로 보냅니다.
 - 스팸·보안 분류에는 정책 조항 번호가 있어야 합니다. `check_policy_clause`가 번호의 존재와 결론(SPAM·HUMAN_REVIEW·SECURITY_ESCALATION)이 분류와 맞는지 확인하고, 실패하면 검토 큐로 보냅니다.
 - 정책의 `SPAM`은 "스팸으로 분류"입니다. 자동 삭제·격리는 하지 않습니다.
+- **정책 변경 재확인**: `docs/spam_policy.md`를 고치기 전에 `python -m scripts.eval.policy_recheck --baseline docs/spam_policy.md --candidate <새 정책>`을 돌립니다. 판정이 "반영 보류"나 "검토 필요"면 사람이 확인하기 전에는 `docs/spam_policy.md`를 바꾸지 않습니다. 정책 버전(내용 해시)은 실행 결과·로그·분류 캐시 키에 남깁니다. 재확인 세트(`data/recheck/recheck_set.jsonl`)는 고정이며 바꾸면 `DECISION_LOG.md`에 기록합니다.
 - 보안(P3.x): 묶지 않고 `security_review`로 보냅니다. 공개 답변 초안을 만들지 않습니다.
 - 임베딩 사후 검증은 승인 화면의 **경고**입니다. 자동으로 막거나 통과시키지 않습니다.
 - 사람 승인 필수: 제재·격리·삭제, 공지 발송, 일괄 답변 발송(묶음 크기와 무관), 보안 의심 건, 근거 검증 실패, 조항 확인 실패, 확신도 낮음.
@@ -107,7 +108,8 @@ normalize → extract_markers → pseudonymize → mask_pii → security_rule + 
 - `agent/rules.py`: 결제·계정 키워드, 허용 목록, 우선순위·승인 규칙, 숫자 기준 상수
 - `agent/llm.py`: Gemini 호출 창구. 판단과 임베딩 모든 호출은 이곳을 거칩니다 (마스킹 검사, 응답·임베딩 파일 캐시, 호출 제한, 429 재시도, 사용량 기록, JSON 파싱).
 - `agent/safety.py`: 마스킹 검사 (`MaskedText`, `assert_masked`). `agent/allowlist.json`: 허용 목록
-- `agent/prompts.py`: 프롬프트 모음. `agent/policy.py`: 정책 문서 조항 번호 파싱과 조항 확인
+- `agent/prompts.py`: 프롬프트 모음. `agent/policy.py`: 정책 문서 조항 번호·본문 파싱, 조항 확인, 정책 버전(내용 해시)
+- `scripts/eval/policy_recheck.py`: 정책 변경 재확인. `scripts/data/make_recheck.py`: 재확인 세트 생성(고정). `data/recheck/`: 재확인 세트, 직접 쓴 예시, 시연용 과한 정책(`policy_overbroad.md`), 정책 버전별 결과
 - `agent/judges.py`: AI 판단 네 가지의 두 구현. `GeminiJudge`(llm.py 경유)와 `RuleJudge`(AI 없이 규칙, 테스트·호출 절약·키워드 기준선)
 - `agent/batch.py`: 배치 공유 상태(묶음, 게시글 풀 색인). 원래 입력은 `inbox`에만 잠시 있고 전처리 노드가 꺼내 씀
 - `agent/run.py`: 실행. `python -m agent.run --batch ... --pool ... --mode rule|gemini` → `logs/runs/`

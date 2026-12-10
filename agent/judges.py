@@ -8,11 +8,13 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Protocol
 
 from . import prompts
 from .llm import LLM
 from .markers import Prepared
+from .policy import POLICY_PATH, policy_version
 from .rules import RULE_BUNDLE_KINDS, billing_rule, security_rule
 from .safety import MaskedText
 
@@ -51,6 +53,8 @@ def jaccard(a: set, b: set) -> float:
 
 
 class RuleJudge:
+    policy_path = POLICY_PATH   # 규칙 판단은 정책 본문을 읽지 않지만, 조항 확인은 이 정책으로 합니다
+
     name = "rule"
 
     def classify(self, p: Prepared) -> dict:
@@ -97,12 +101,17 @@ def _quote(p: Prepared, needle: str) -> str:
 class GeminiJudge:
     name = "gemini"
 
-    def __init__(self, llm: LLM | None = None):
+    def __init__(self, llm: LLM | None = None, policy_path: Path = POLICY_PATH):
         self.llm = llm or LLM()
+        self.policy_path = Path(policy_path)
+        self.policy_version = policy_version(self.policy_path)
 
     def classify(self, p: Prepared) -> dict:
-        out = self.llm.generate_json(prompts.classify_instruction(), [p.text], prompts.CLASSIFY_SCHEMA, purpose="classify")
-        return _clean_classify(out)
+        # 정책 본문이 프롬프트에 들어가고, 캐시 키에도 정책 버전을 넣어 정책이 바뀌면 예전 답을 쓰지 않습니다
+        out = self.llm.generate_json(prompts.classify_instruction(self.policy_path), [p.text],
+                                     prompts.classify_schema(self.policy_path), purpose="classify",
+                                     cache_tag=f"policy:{self.policy_version}")
+        return _clean_classify(out, prompts.clauses(self.policy_path))
 
     def same_cluster(self, new: Prepared, rep: Prepared, cluster_type: str) -> dict:
         out = self.llm.generate_json(prompts.same_cluster_instruction(cluster_type), [new.text, rep.text],
@@ -127,8 +136,8 @@ def _num(value) -> float:
         return 0.0
 
 
-def _clean_classify(out: dict) -> dict:
+def _clean_classify(out: dict, allowed: list[str] | None = None) -> dict:
     category = out.get("category") if out.get("category") in prompts.CATEGORIES else "request"
-    clause = out.get("policy_clause") if out.get("policy_clause") in prompts.CLAUSES else "NONE"
+    clause = out.get("policy_clause") if out.get("policy_clause") in (allowed or prompts.CLAUSES) else "NONE"
     return {"category": category, "policy_clause": clause, "confidence": _num(out.get("confidence")),
             "reason": str(out.get("reason") or "")}

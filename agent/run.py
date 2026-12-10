@@ -22,6 +22,7 @@ from .nodes.decide_action import decide_action
 from .nodes.draft_message import draft_message
 from .nodes.find_unreported import find_unreported
 from .nodes.route_queue import route_queue
+from .policy import policy_version
 from .rules import INCIDENT_WINDOW_HOURS, PSEUDONYM_SHOW_LEN, RELATED_WINDOW_HOURS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,7 +159,7 @@ def to_brief(batch: Batch, meta: dict) -> str:
     singles = [t for t, r in results.items() if not r.get("cluster_id")]
     routes = Counter(r["route"] if not r.get("cluster_id") else "cluster" for r in results.values())
     decisions = len(batch.clusters) + len([t for t in singles if results[t]["route"] != "cluster"])
-    lines = [f"# 아침 브리핑 ({meta['name']}, {meta['mode']} 모드)", "",
+    lines = [f"# 아침 브리핑 ({meta['name']}, {meta['mode']} 모드, 정책 버전 {meta.get('policy_version', '-')})", "",
              f"밤사이 들어온 {len(results)}건 → 묶음 {len(batch.clusters)}개 + 개별 {len(singles)}건. "
              f"**오늘 승인할 결정: {decisions}번** (묶음 {len(batch.clusters)}, 보안 {routes['security_review']}, "
              f"결제·계정 {routes['single_review']}, 검토 큐 {routes['review_queue']})", ""]
@@ -210,6 +211,7 @@ def main() -> None:
     name = args.name or args.batch.parent.name
     meta = {"name": name, "mode": args.mode, "batch": str(args.batch), "pool": str(args.pool) if args.pool else None,
             "tickets": len(tickets), "posts": len(posts), "pseudonym_show": PSEUDONYM_SHOW_LEN,
+            "policy_version": policy_version(judge.policy_path),
             "ai_calls": (judge.llm.usage_today() - usage_before) if args.mode == "gemini" else 0}
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.out / f"{name}-{args.mode}"
@@ -217,7 +219,7 @@ def main() -> None:
     brief = to_brief(batch, meta)
     stem.with_suffix(".md").write_text(brief, encoding="utf-8")
     print(brief.split("\n\n")[1])
-    print(f"결과: {stem}.json, {stem}.md (AI 호출 {meta['ai_calls']}회)")
+    print(f"결과: {stem}.json, {stem}.md (AI 호출 {meta['ai_calls']}회, 정책 버전 {meta['policy_version']})")
 
 
 if __name__ == "__main__":
