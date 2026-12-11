@@ -18,7 +18,9 @@ def _codes(batch, ids: list[str]) -> set[str]:
 
 def _merge_targets(batch, new, state, chosen: dict, log: list) -> list[str]:
     """장애만: 이미 합류할 곳을 찾은 뒤에도 남은 후보 중 '묶음'은 마저 판단해, 같다고 나오면 합칠 대상으로 남깁니다.
-    같은 장애가 두 묶음으로 쪼개진 것을 새 건이 이어 주는 경우입니다. 후보는 원래 상위 3건 안이라 호출 상한은 그대로입니다."""
+    같은 장애가 두 묶음으로 쪼개진 것을 새 건이 이어 주는 경우입니다. 후보는 원래 상위 3건 안이라 호출 상한은 그대로입니다.
+    묶음 두 개를 합치는 것은 한 건을 넣는 것보다 큰 결정이라, 가장 비슷한 멤버가 아니라 그 묶음의 첫 건(anchor)과 비교합니다
+    (가장 비슷한 멤버끼리 이으면 원인이 다른 묶음이 사슬처럼 이어지는 문제가 개발용에서 보였음, DECISION_LOG 12/11)."""
     merge = []
     mine = _codes(batch, [new.ticket_id] + _members(batch, chosen))
     rest = state["candidates"][state["candidates"].index(chosen) + 1:]
@@ -28,7 +30,7 @@ def _merge_targets(batch, new, state, chosen: dict, log: list) -> list[str]:
         theirs = _codes(batch, batch.clusters[candidate["id"]].members)
         if mine and theirs and not (mine & theirs):
             continue                      # 서로 다른 오류 코드를 말하는 묶음은 합치지 않음 (규칙, AI 안 부름)
-        out = batch.judge.same_cluster(new, batch.tickets[candidate["rep"]], "incident")
+        out = batch.judge.same_cluster(new, batch.tickets[candidate.get("anchor", candidate["rep"])], "incident")
         log.append({"candidate": candidate["id"], "by": batch.judge.name, "purpose": "merge", **out})
         if out["same"] and out["confidence"] >= CONFIDENCE_MIN:
             merge.append(candidate["id"])

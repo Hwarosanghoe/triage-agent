@@ -26,7 +26,7 @@
         }
       ]
     },
-    "ai_calls": 10
+    "ai_calls": 4
   },
   "clusters": [
     {
@@ -195,7 +195,7 @@
         "T-D-0007",
         "T-D-0032",
         "T-D-0040",
-        "T-D-0076"
+        "T-D-0070"
       ],
       "unreported": [],
       "priority": "medium",
@@ -206,7 +206,7 @@
       ],
       "random_checks": [],
       "warnings": [],
-      "draft": "고객님께서 제기하신 디지털 캠페인 및 연동 관련 장애 현상을 인지하였습니다. 현재 정확한 원인을 파악하기 위해 면밀한 조사를 진행하고 있습니다. 신속하게 상황을 분석한 뒤 추가 안내를 드릴 예정입니다. 서비스 이용에 불편을 드려 진심으로 사과드립니다.",
+      "draft": "현재 디지털 캠페인 및 연동 관련 기능에서 발생한 장애 상황을 인지하고 조사를 진행 중입니다. 원인에 대해서는 면밀히 파악하고 있으며, 조속히 정상화할 수 있도록 최선을 다하고 있습니다. 추가적인 진행 상황이나 조치 결과는 확인되는 대로 다시 안내해 드리겠습니다.",
       "draft_by": "ai",
       "evidence": [
         {
@@ -226,12 +226,12 @@
           "reason": "두 티켓 모두 디지털 캠페인 참여도 하락과 관련된 동일한 서비스 장애 문제를 다루고 있습니다."
         },
         {
-          "ticket": "T-D-0076",
+          "ticket": "T-D-0070",
           "by": "gemini",
           "with": "C-003",
           "markers": [],
-          "quote": "integration across several digital platforms",
-          "reason": "두 티켓 모두 최근 업데이트로 인한 디지털 플랫폼 통합 및 연동 문제와 그에 따른 업무 중단 문제를 다루고 있습니다."
+          "quote": "digital tools",
+          "reason": "새 티켓과 기존 대표 티켓 모두 마케팅 대행사의 디지털 도구 오작동 및 캠페인 중단 문제를 다루고 있어 같은 장애입니다."
         }
       ],
       "unreported_evidence": []
@@ -334,17 +334,15 @@
           "with": "C-005",
           "markers": [],
           "quote": "Searching for any project name returns an error",
-          "reason": "두 티켓 모두 프로젝트 이름 검색 과정에서 오류가 발생하여 검색 기능을 이용할 수 없다는 동일한 원인의 문제를 다루고 있습니다."
+          "reason": "두 티켓 모두 프로젝트 이름 검색 시 오류가 발생한다고 동일한 기능을 언급하므로 같은 장애로 판단됩니다."
         },
         {
           "ticket": "T-D-0053",
           "by": "gemini",
           "with": "C-005",
-          "markers": [
-            "ERR-50488"
-          ],
+          "markers": [],
           "quote": "The search page spins and then times out",
-          "reason": "두 티켓 모두 검색 기능의 시간 초과 및 멈춤 현상을 다루고 있어 같은 장애로 판단됩니다."
+          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 타임아웃이 발생하는 동일한 증상을 다루고 있습니다."
         },
         {
           "ticket": "T-D-0054",
@@ -364,7 +362,7 @@
             "ERR-50488"
           ],
           "quote": "The screen says ERR-50488.",
-          "reason": "두 티켓 모두 검색 기능에서 발생하는 동일한 오류 코드 ERR-50488를 언급하고 있습니다."
+          "reason": "두 티켓 모두 검색 기능에서 발생한 동일한 오류 코드 ERR-50488을 언급하고 있어 같은 원인의 장애로 판단됩니다."
         },
         {
           "ticket": "T-D-0063",
@@ -373,8 +371,8 @@
           "markers": [
             "ERR-50488"
           ],
-          "quote": "ERR-50488",
-          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 동일한 오류 코드인 ERR-50488이 발생하여 같은 장애로 판단됩니다."
+          "quote": "I keep getting ERR-50488.",
+          "reason": "두 티켓 모두 동일한 오류 코드와 검색 기능 불능 증상을 호소하고 있습니다."
         },
         {
           "ticket": "T-D-0069",
@@ -383,18 +381,18 @@
           "markers": [
             "ERR-50488"
           ],
-          "quote": "Error code: ERR-50488",
-          "reason": "두 티켓 모두 검색 기능 문제와 동일한 오류 코드 ERR-50488을 언급하고 있습니다."
+          "quote": "Error code: ERR-50488.",
+          "reason": "두 티켓 모두 프로젝트 검색 시 같은 오류 코드인 ERR-50488이 발생한다고 언급하고 있습니다."
         },
         {
           "ticket": "T-D-0073",
           "by": "gemini",
           "with": "C-005",
           "markers": [
-            "ERR-50488"
+            "v3.4.2"
           ],
-          "quote": "since this morning search results never load",
-          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 결과가 로드되지 않거나 멈추는 동일한 증상을 다루고 있습니다."
+          "quote": "Search feature unusable",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일한 앱 버전에서 검색 기능이 작동하지 않는 문제를 겪고 있습니다."
         },
         {
           "ticket": "T-D-0079",
@@ -404,7 +402,7 @@
             "ERR-50488"
           ],
           "quote": "I keep getting ERR-50488.",
-          "reason": "두 티켓 모두 검색 기능 마비와 동일한 오류 코드 ERR-50488을 언급하고 있어 같은 원인의 장애로 판단됩니다."
+          "reason": "두 티켓 모두 동일한 오류 코드와 검색 기능 장애를 호소하고 있습니다."
         }
       ],
       "unreported_evidence": []
@@ -476,7 +474,7 @@
           "with": "C-007",
           "markers": [],
           "quote": "How to turn on dark mode?",
-          "reason": "새 티켓과 기존 대표 티켓 모두 앱에서 다크 모드(다크 테마)를 활성화하는 방법을 묻고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 인터페이스를 다크 모드로 전환하는 방법을 묻고 있습니다."
         },
         {
           "ticket": "T-D-0077",
@@ -540,7 +538,7 @@
             "ERR-60117"
           ],
           "quote": "I keep getting ERR-60117.",
-          "reason": "두 티켓 모두 장바구니 기능 오류와 동일한 오류 코드 ERR-60117을 언급하고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 장바구니 기능 오류와 동일한 오류 코드 ERR-60117을 언급하고 있습니다."
         },
         {
           "ticket": "T-D-0081",
@@ -549,8 +547,8 @@
           "markers": [
             "ERR-60117"
           ],
-          "quote": "ERR-60117",
-          "reason": "두 티켓 모두 장바구니 페이지와 동일한 오류 코드인 ERR-60117을 언급하고 있어 같은 원인의 장애로 판단됩니다."
+          "quote": "The cart page shows an error instead of my items",
+          "reason": "두 티켓 모두 동일한 장바구니 페이지 오류와 오류 코드 ERR-60117을 언급하고 있으므로 같은 장애입니다."
         }
       ],
       "unreported_evidence": []
@@ -630,22 +628,53 @@
           "by": "gemini",
           "with": "C-010",
           "markers": [],
-          "quote": "update the email used for notifications",
-          "reason": "새 티켓과 기존 티켓 모두 알림을 받는 이메일 주소를 변경하는 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "quote": "Please tell me how to update the email",
+          "reason": "두 티켓 모두 알림을 받을 이메일 주소를 변경하는 방법을 묻고 있습니다."
         },
         {
           "ticket": "T-D-0096",
           "by": "gemini",
           "with": "C-010",
           "markers": [],
-          "quote": "Is it possible to receive notifications at a different email?",
-          "reason": "두 티켓 모두 알림을 받는 이메일 주소를 변경하는 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "quote": "Is it possible to receive notifications",
+          "reason": "새 티켓과 기존 대표 티켓 모두 알림을 받을 이메일 주소를 변경하는 방법을 묻고 있습니다."
         }
       ],
       "unreported_evidence": []
     },
     {
       "id": "C-011",
+      "type": "incident",
+      "size": 2,
+      "members": [
+        "T-D-0046",
+        "T-D-0076"
+      ],
+      "unreported": [],
+      "priority": "medium",
+      "queue": "Technical Support",
+      "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
+      "approval": [
+        "공지 발송"
+      ],
+      "random_checks": [],
+      "warnings": [],
+      "draft": "현재 서비스 연동 과정에서 발생한 불편을 인지하고 조사를 진행하고 있습니다. 정확한 원인을 파악하기 위해 면밀히 확인 중이며, 신속하게 해결할 수 있도록 최선을 다하겠습니다. 추가적인 진행 상황과 다음 안내 시점은 확인 즉시 다시 연락드리겠습니다.",
+      "draft_by": "ai",
+      "evidence": [
+        {
+          "ticket": "T-D-0076",
+          "by": "gemini",
+          "with": "T-D-0046",
+          "markers": [],
+          "quote": "marketing agency's integration across several digital platforms has been disrupted",
+          "reason": "두 티켓 모두 마케팅 업무 관련 디지털 플랫폼 및 툴의 연동 오류와 호환성 문제를 다루고 있습니다."
+        }
+      ],
+      "unreported_evidence": []
+    },
+    {
+      "id": "C-012",
       "type": "abuse_campaign",
       "size": 5,
       "members": [
@@ -681,7 +710,7 @@
         {
           "ticket": "T-D-0084",
           "by": "rule",
-          "with": "C-011",
+          "with": "C-012",
           "markers": [
             "contact:501e4b14030b2d6f",
             "referral_code:b57af263bcc00b9c"
@@ -710,7 +739,7 @@
       ]
     },
     {
-      "id": "C-012",
+      "id": "C-013",
       "type": "incident",
       "size": 2,
       "members": [
@@ -2237,8 +2266,8 @@
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "두 티켓의 연락처와 광고 내용 및 수법이 서로 달라 다른 조직의 스팸입니다."
+          "evidence_quote": "new schedule",
+          "reason": "새 티켓과 기존 티켓의 내용과 수법이 완전히 달라 동일한 조직의 스팸으로 볼 수 없습니다."
         },
         {
           "candidate": "T-D-0003",
@@ -2351,7 +2380,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "",
-          "reason": "새 티켓은 푸시 알림 수신 문제이고 기존 티켓은 애플리케이션 성능 저하 문제로 서로 다른 기능의 장애입니다."
+          "reason": "새 티켓은 푸시 알림 중단 문제이고 기존 티켓은 대시보드 로딩 지연 문제로 서로 기능이 다릅니다."
         }
       ],
       "injection": false,
@@ -2481,8 +2510,8 @@
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "두 티켓의 상품, 수법, 유도 문구가 완전히 달라 서로 다른 스팸 조직의 메시지입니다."
+          "evidence_quote": "roller coaster cigars for 9280",
+          "reason": "새 티켓과 기존 대표 티켓은 서로 다른 상품 광고와 문구를 사용하여 다른 조직의 스팸으로 판단됩니다."
         },
         {
           "candidate": "T-D-0003",
@@ -2950,8 +2979,8 @@
           "evidence_markers": [
             "ERR-50488"
           ],
-          "evidence_quote": "The screen says ERR-50488.",
-          "reason": "새 티켓은 검색 기능 오류와 특정 오류 코드를 다루는 반면, 기존 티켓은 애플리케이션 성능 저하와 프레임워크 호환성 문제를 다루므로 서로 다른 장애입니다."
+          "evidence_quote": "Nothing loads when I search",
+          "reason": "새 티켓은 검색 기능과 오류 코드 ERR-50488을 언급한 반면 기존 티켓은 대시보드 로딩 지연 문제를 다루고 있어 서로 다른 기능의 장애입니다."
         },
         {
           "candidate": "T-D-0024",
@@ -3028,10 +3057,10 @@
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.9,
           "evidence_markers": [],
-          "evidence_quote": "Our data analytics software encountered a crash",
-          "reason": "첫 번째 티켓은 데이터 분석 소프트웨어의 충돌을 다루고 있고, 두 번째 티켓은 디지털 캠페인 참여 지표의 하락을 다루어 서로 다른 기능과 문제 원인을 나타냅니다."
+          "evidence_quote": "Our data analytics software encountered a crash.",
+          "reason": "새 티켓은 소프트웨어 데이터 충돌을 보고한 반면 기존 티켓은 여러 통합 기능의 실패를 다루고 있어 원인과 기능이 다릅니다."
         },
         {
           "candidate": "C-002",
@@ -3359,22 +3388,24 @@
           "candidate": "C-005",
           "by": "gemini",
           "same": false,
-          "confidence": 1.0,
+          "confidence": 0.99,
           "evidence_markers": [
             "ERR-60117",
             "ERR-50488"
           ],
-          "evidence_quote": "Cart keeps emptying itself",
-          "reason": "장바구니 기능의 오류와 검색 기능의 오류로 서로 다른 기능의 문제이며 오류 코드도 다릅니다."
+          "evidence_quote": "Items disappear from the cart",
+          "reason": "장바구니 기능의 문제와 검색 페이지의 문제로 서로 다른 기능에 발생한 오류이며 오류 코드도 다릅니다."
         },
         {
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
-          "confidence": 1.0,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 장바구니 기능의 오류를 다루고 있으며 기존 티켓은 디지털 캠페인 참여 지표 저하를 다루어 서로 다른 문제에 해당합니다."
+          "confidence": 0.95,
+          "evidence_markers": [
+            "ERR-60117"
+          ],
+          "evidence_quote": "Items disappear from the cart",
+          "reason": "새 티켓은 장바구니 기능의 오류를 다루고 있으며 기존 티켓은 디지털 캠페인 문제를 다루어 서로 다른 기능의 장애입니다."
         },
         {
           "candidate": "T-D-0024",
@@ -3489,11 +3520,13 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": null,
+      "cluster_id": "C-011",
       "queue": "Technical Support",
       "priority": "medium",
-      "action": "담당 큐 배정",
-      "approval": [],
+      "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
+      "approval": [
+        "공지 발송"
+      ],
       "judge_log": [
         {
           "candidate": "C-003",
@@ -3502,7 +3535,7 @@
           "confidence": 0.95,
           "evidence_markers": [],
           "evidence_quote": "project files not syncing across Asana and Notion",
-          "reason": "새 티켓은 아사나와 노션의 파일 동기화 문제이고 기존 티켓은 디지털 캠페인 참여 지표 하락 문제로 서로 다른 기능의 장애입니다."
+          "reason": "새 티켓은 Asana와 Notion 간의 동기화 문제인 반면, 기존 티켓은 디지털 캠페인 도구의 오작동 문제로 서로 다른 기능과 서비스의 장애입니다."
         },
         {
           "candidate": "T-D-0024",
@@ -3730,7 +3763,7 @@
           "confidence": 0.95,
           "evidence_markers": [],
           "evidence_quote": "Searching for any project name returns an error",
-          "reason": "두 티켓 모두 프로젝트 이름 검색 과정에서 오류가 발생하여 검색 기능을 이용할 수 없다는 동일한 원인의 문제를 다루고 있습니다."
+          "reason": "두 티켓 모두 프로젝트 이름 검색 시 오류가 발생한다고 동일한 기능을 언급하므로 같은 장애로 판단됩니다."
         },
         {
           "candidate": "C-003",
@@ -3930,11 +3963,9 @@
           "by": "gemini",
           "same": true,
           "confidence": 0.95,
-          "evidence_markers": [
-            "ERR-50488"
-          ],
+          "evidence_markers": [],
           "evidence_quote": "The search page spins and then times out",
-          "reason": "두 티켓 모두 검색 기능의 시간 초과 및 멈춤 현상을 다루고 있어 같은 장애로 판단됩니다."
+          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 타임아웃이 발생하는 동일한 증상을 다루고 있습니다."
         },
         {
           "candidate": "C-002",
@@ -4299,7 +4330,7 @@
             "ERR-50488"
           ],
           "evidence_quote": "The screen says ERR-50488.",
-          "reason": "두 티켓 모두 검색 기능에서 발생하는 동일한 오류 코드 ERR-50488를 언급하고 있습니다."
+          "reason": "두 티켓 모두 검색 기능에서 발생한 동일한 오류 코드 ERR-50488을 언급하고 있어 같은 원인의 장애로 판단됩니다."
         },
         {
           "candidate": "C-004",
@@ -4539,8 +4570,8 @@
           "evidence_markers": [
             "ERR-50488"
           ],
-          "evidence_quote": "ERR-50488",
-          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 동일한 오류 코드인 ERR-50488이 발생하여 같은 장애로 판단됩니다."
+          "evidence_quote": "I keep getting ERR-50488.",
+          "reason": "두 티켓 모두 동일한 오류 코드와 검색 기능 불능 증상을 호소하고 있습니다."
         },
         {
           "candidate": "C-003",
@@ -4600,10 +4631,10 @@
           "candidate": "C-007",
           "by": "gemini",
           "same": true,
-          "confidence": 0.99,
+          "confidence": 0.95,
           "evidence_markers": [],
           "evidence_quote": "How to turn on dark mode?",
-          "reason": "새 티켓과 기존 대표 티켓 모두 앱에서 다크 모드(다크 테마)를 활성화하는 방법을 묻고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 인터페이스를 다크 모드로 전환하는 방법을 묻고 있습니다."
         }
       ],
       "injection": false,
@@ -4653,10 +4684,10 @@
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.9,
           "evidence_markers": [],
           "evidence_quote": "impacting several critical analytics tools",
-          "reason": "새 티켓은 분석 도구의 서비스 중단 문제를 다루고 있으며 기존 티켓은 디지털 캠페인 참여 지표 하락 문제를 다루어 서로 다른 기능의 문제입니다."
+          "reason": "새 티켓은 분석(analytics) 기능의 장애를 다루고 있으며, 기존 티켓은 디지털 캠페인(digital campaigns)과 관련된 문제로 서로 다른 기능을 다루고 있습니다."
         },
         {
           "candidate": "T-D-0039",
@@ -4876,8 +4907,8 @@
           "evidence_markers": [
             "ERR-50488"
           ],
-          "evidence_quote": "Error code: ERR-50488",
-          "reason": "두 티켓 모두 검색 기능 문제와 동일한 오류 코드 ERR-50488을 언급하고 있습니다."
+          "evidence_quote": "Error code: ERR-50488.",
+          "reason": "두 티켓 모두 프로젝트 검색 시 같은 오류 코드인 ERR-50488이 발생한다고 언급하고 있습니다."
         },
         {
           "candidate": "C-009",
@@ -4927,38 +4958,32 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": null,
+      "cluster_id": "C-003",
       "queue": "Technical Support",
       "priority": "medium",
-      "action": "담당 큐 배정",
-      "approval": [],
+      "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
+      "approval": [
+        "공지 발송"
+      ],
       "judge_log": [
         {
           "candidate": "C-003",
           "by": "gemini",
-          "same": false,
+          "same": true,
           "confidence": 0.95,
           "evidence_markers": [],
-          "evidence_quote": "digital tools. The tools are experiencing",
-          "reason": "첫 번째 티켓은 서버 과부하로 인한 디지털 도구의 간헐적 장애를 다루고 있으며, 두 번째 티켓은 소프트웨어 업데이트로 인한 디지털 캠페인 참여 지표 하락을 다루고 있어 원인과 기능이 서로 다릅니다."
+          "evidence_quote": "digital tools",
+          "reason": "새 티켓과 기존 대표 티켓 모두 마케팅 대행사의 디지털 도구 오작동 및 캠페인 중단 문제를 다루고 있어 같은 장애입니다."
         },
         {
           "candidate": "C-009",
           "by": "gemini",
+          "purpose": "merge",
           "same": false,
           "confidence": 0.95,
           "evidence_markers": [],
           "evidence_quote": "",
           "reason": "새 티켓은 마케팅 에이전시의 디지털 도구 과부하로 인한 간헐적 장애를 다루고 있으며, 기존 티켓은 데이터 분석 소프트웨어의 충돌을 다루어 서로 다른 기능과 원인의 문제입니다."
-        },
-        {
-          "candidate": "T-D-0046",
-          "by": "gemini",
-          "same": false,
-          "confidence": 0.95,
-          "evidence_markers": [],
-          "evidence_quote": "digital tools. The tools are experiencing",
-          "reason": "신규 티켓은 서버 과부하로 인한 디지털 도구 장애를 다루고 있으며 기존 티켓은 아사나와 노션 간의 동기화 문제를 다루어 서로 다른 기능과 원인의 문제입니다."
         }
       ],
       "injection": false,
@@ -5006,10 +5031,10 @@
           "candidate": "C-001",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.9,
           "evidence_markers": [],
           "evidence_quote": "vi - codine pain relief !",
-          "reason": "두 티켓 모두 약물 판매를 유도하는 스팸이지만, 사용된 링크와 홍보 수법이 달라 서로 다른 조직의 스팸으로 판단됩니다."
+          "reason": "두 티켓 모두 약품 광고와 관련된 내용이지만 서로 다른 URL과 고유 흔적을 사용하여 다른 조직의 스팸으로 판단됩니다."
         },
         {
           "candidate": "T-D-0026",
@@ -5151,10 +5176,10 @@
           "same": true,
           "confidence": 0.95,
           "evidence_markers": [
-            "ERR-50488"
+            "v3.4.2"
           ],
-          "evidence_quote": "since this morning search results never load",
-          "reason": "새 티켓과 기존 대표 티켓 모두 검색 기능에서 결과가 로드되지 않거나 멈추는 동일한 증상을 다루고 있습니다."
+          "evidence_quote": "Search feature unusable",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일한 앱 버전에서 검색 기능이 작동하지 않는 문제를 겪고 있습니다."
         },
         {
           "candidate": "C-004",
@@ -5216,7 +5241,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-011",
+      "cluster_id": "C-012",
       "queue": "Abuse Filter",
       "priority": "medium",
       "action": "묶음 단위 격리·제재 제안 (미신고 글 포함)",
@@ -5232,11 +5257,11 @@
           "evidence_markers": [
             "[링크#85241e]",
             "[연락처#501e4b]",
-            "[연락처#6fa974]",
-            "[추천 코드#e2a43c]"
+            "[링크#10ccb6]",
+            "[연락처#6fa974]"
           ],
           "evidence_quote": "medg - our best pick with rapid growth expected",
-          "reason": "새 티켓은 주식 추천 스팸이고 기존 티켓은 약품 판매 스팸으로 주제와 연락처 및 유도 수법이 완전히 다릅니다."
+          "reason": "두 티켓의 상품, 링크, 연락처 가명이 모두 달라 서로 다른 조직의 스팸입니다."
         },
         {
           "candidate": "T-D-0026",
@@ -5304,10 +5329,10 @@
           "candidate": "C-010",
           "by": "gemini",
           "same": true,
-          "confidence": 1.0,
+          "confidence": 0.95,
           "evidence_markers": [],
-          "evidence_quote": "update the email used for notifications",
-          "reason": "새 티켓과 기존 티켓 모두 알림을 받는 이메일 주소를 변경하는 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "evidence_quote": "Please tell me how to update the email",
+          "reason": "두 티켓 모두 알림을 받을 이메일 주소를 변경하는 방법을 묻고 있습니다."
         }
       ],
       "injection": false,
@@ -5345,7 +5370,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-003",
+      "cluster_id": "C-011",
       "queue": "Technical Support",
       "priority": "medium",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
@@ -5354,7 +5379,7 @@
       ],
       "judge_log": [
         {
-          "candidate": "T-D-0070",
+          "candidate": "C-003",
           "by": "gemini",
           "same": false,
           "confidence": 0.85,
@@ -5363,23 +5388,22 @@
           "reason": "새 티켓은 업데이트로 인한 호환성 문제를 언급한 반면, 기존 티켓은 서버 과부하로 인한 간헐적 오류를 언급하여 원인이 다릅니다."
         },
         {
-          "candidate": "C-003",
+          "candidate": "C-009",
+          "by": "gemini",
+          "same": false,
+          "confidence": 0.9,
+          "evidence_markers": [],
+          "evidence_quote": "digital platforms has been disrupted",
+          "reason": "신규 티켓은 마케팅 에이전시의 디지털 플랫폼 통합 연동 문제를 다루고, 기존 티켓은 핵심 분석 도구의 서비스 중단을 다루어 서로 다른 기능의 장애입니다."
+        },
+        {
+          "candidate": "T-D-0046",
           "by": "gemini",
           "same": true,
           "confidence": 0.85,
           "evidence_markers": [],
-          "evidence_quote": "integration across several digital platforms",
-          "reason": "두 티켓 모두 최근 업데이트로 인한 디지털 플랫폼 통합 및 연동 문제와 그에 따른 업무 중단 문제를 다루고 있습니다."
-        },
-        {
-          "candidate": "C-009",
-          "by": "gemini",
-          "purpose": "merge",
-          "same": false,
-          "confidence": 0.95,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 마케팅 에이전시의 디지털 플랫폼 통합 연동 문제를 다루고 있으며, 기존 티켓은 데이터 분석 소프트웨어의 충돌을 다루므로 서로 다른 기능의 문제입니다."
+          "evidence_quote": "marketing agency's integration across several digital platforms has been disrupted",
+          "reason": "두 티켓 모두 마케팅 업무 관련 디지털 플랫폼 및 툴의 연동 오류와 호환성 문제를 다루고 있습니다."
         }
       ],
       "injection": false,
@@ -5484,12 +5508,12 @@
           "candidate": "C-008",
           "by": "gemini",
           "same": true,
-          "confidence": 0.99,
+          "confidence": 1.0,
           "evidence_markers": [
             "ERR-60117"
           ],
           "evidence_quote": "I keep getting ERR-60117.",
-          "reason": "두 티켓 모두 장바구니 기능 오류와 동일한 오류 코드 ERR-60117을 언급하고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 장바구니 기능 오류와 동일한 오류 코드 ERR-60117을 언급하고 있습니다."
         },
         {
           "candidate": "C-009",
@@ -5559,7 +5583,7 @@
             "ERR-50488"
           ],
           "evidence_quote": "I keep getting ERR-50488.",
-          "reason": "두 티켓 모두 검색 기능 마비와 동일한 오류 코드 ERR-50488을 언급하고 있어 같은 원인의 장애로 판단됩니다."
+          "reason": "두 티켓 모두 동일한 오류 코드와 검색 기능 장애를 호소하고 있습니다."
         },
         {
           "candidate": "C-009",
@@ -5692,12 +5716,12 @@
           "candidate": "C-008",
           "by": "gemini",
           "same": true,
-          "confidence": 0.99,
+          "confidence": 1.0,
           "evidence_markers": [
             "ERR-60117"
           ],
-          "evidence_quote": "ERR-60117",
-          "reason": "두 티켓 모두 장바구니 페이지와 동일한 오류 코드인 ERR-60117을 언급하고 있어 같은 원인의 장애로 판단됩니다."
+          "evidence_quote": "The cart page shows an error instead of my items",
+          "reason": "두 티켓 모두 동일한 장바구니 페이지 오류와 오류 코드 ERR-60117을 언급하고 있으므로 같은 장애입니다."
         },
         {
           "candidate": "C-009",
@@ -5749,7 +5773,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-011",
+      "cluster_id": "C-012",
       "queue": "Abuse Filter",
       "priority": "medium",
       "action": "묶음 단위 격리·제재 제안 (미신고 글 포함)",
@@ -5842,7 +5866,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-011",
+      "cluster_id": "C-012",
       "queue": "Abuse Filter",
       "priority": "medium",
       "action": "묶음 단위 격리·제재 제안 (미신고 글 포함)",
@@ -5851,7 +5875,7 @@
       ],
       "judge_log": [
         {
-          "candidate": "C-011",
+          "candidate": "C-012",
           "by": "rule",
           "same": true,
           "rule_keys": [
@@ -5906,9 +5930,12 @@
           "by": "gemini",
           "same": false,
           "confidence": 1.0,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 누드 사진 유도 스팸이고 기존 티켓은 약품 판매 스팸으로 수법과 내용이 완전히 다릅니다."
+          "evidence_markers": [
+            "http : / / soninmother . com / home /",
+            "http : / / www . ilovemeds . com / index . php ? aid = 8"
+          ],
+          "evidence_quote": "http : / / soninmother . com / home /",
+          "reason": "두 티켓은 서로 다른 웹사이트 링크와 완전히 다른 스팸 주제를 가지고 있어 다른 조직의 스팸입니다."
         },
         {
           "candidate": "T-D-0026",
@@ -5920,13 +5947,13 @@
           "reason": "두 티켓은 내용과 수법이 전혀 다른 스팸입니다."
         },
         {
-          "candidate": "C-011",
+          "candidate": "C-012",
           "by": "gemini",
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "my best -naked- photos for you",
-          "reason": "두 티켓의 발송 목적과 내용이 전혀 다른 스팸입니다."
+          "evidence_quote": "hi my new friend !",
+          "reason": "새 티켓과 기존 대표 티켓은 내용과 유도 링크가 완전히 달라 서로 다른 스팸 조직의 메시지입니다."
         }
       ],
       "injection": false,
@@ -5971,6 +5998,15 @@
       "approval": [],
       "judge_log": [
         {
+          "candidate": "C-011",
+          "by": "gemini",
+          "same": false,
+          "confidence": 0.95,
+          "evidence_markers": [],
+          "evidence_quote": "Synchronizing Financial Data",
+          "reason": "새 티켓은 금융 데이터 동기화 문제이고 기존 티켓은 디지털 마케팅 플랫폼 통합 문제로 서로 다른 기능의 장애입니다."
+        },
+        {
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
@@ -5980,22 +6016,13 @@
           "reason": "두 티켓은 재무 데이터 동기화 문제와 디지털 캠페인 참여 지표 하락으로 서로 다른 기능과 영역의 문제를 다루고 있습니다."
         },
         {
-          "candidate": "T-D-0046",
-          "by": "gemini",
-          "same": false,
-          "confidence": 0.95,
-          "evidence_markers": [],
-          "evidence_quote": "inconsistent data synchronization",
-          "reason": "새 티켓은 금융 데이터 동기화 문제이고 기존 티켓은 Asana와 Notion 간의 프로젝트 파일 동기화 문제로 서로 다른 기능과 서비스의 장애입니다."
-        },
-        {
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
           "confidence": 0.85,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 금융 데이터 동기화 지연 및 통합 문제를 다루고 있으며, 기존 티켓은 데이터 분석 소프트웨어의 일반적인 충돌을 다루어 서로 다른 기능과 원인의 문제입니다."
+          "evidence_quote": "inconsistent data synchronization",
+          "reason": "첫 번째 티켓은 금융 데이터 동기화 문제이고 두 번째 티켓은 핵심 분석 기능의 서비스 중단 문제로 서로 다른 기능과 원인에 기인합니다."
         }
       ],
       "injection": false,
@@ -6033,7 +6060,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-012",
+      "cluster_id": "C-013",
       "queue": "Technical Support",
       "priority": "medium",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
@@ -6045,22 +6072,22 @@
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.9,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 헬스케어 데이터 접근 관련 서비스 중단 문제인 반면, 기존 티켓은 데이터 분석 소프트웨어의 충돌 문제로 서로 다른 기능과 원인의 장애입니다."
+          "evidence_quote": "impacting access to healthcare data",
+          "reason": "새 티켓은 헬스케어 데이터 접근 문제이며 기존 티켓은 분석 도구의 중단으로 서로 다른 기능의 장애입니다."
         },
         {
-          "candidate": "C-003",
+          "candidate": "C-011",
           "by": "gemini",
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 헬스케어 데이터 접근 관련 서비스 중단 문제인 반면, 기존 티켓은 디지털 캠페인 참여 지표 하락 문제로 서로 다른 기능과 장애 원인을 다루고 있습니다."
+          "evidence_quote": "healthcare data",
+          "reason": "새 티켓은 헬스케어 데이터 접근 중단인 반면, 기존 티켓은 디지털 마케팅 플랫폼 연동 문제로 서로 다른 기능과 원인의 장애입니다."
         },
         {
-          "candidate": "T-D-0070",
+          "candidate": "C-003",
           "by": "gemini",
           "same": false,
           "confidence": 0.95,
@@ -6114,13 +6141,13 @@
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.9,
           "evidence_markers": [],
           "evidence_quote": "The dashboard is experiencing delays",
-          "reason": "대시보드 로딩 지연 문제와 소프트웨어 데이터 충돌은 서로 다른 기능과 증상을 다루고 있습니다."
+          "reason": "새 티켓은 대시보드 로딩 지연 문제인 반면, 기존 티켓은 분석 도구의 서비스 중단 문제로 서로 다른 기능과 증상을 다루고 있습니다."
         },
         {
-          "candidate": "T-D-0070",
+          "candidate": "C-003",
           "by": "gemini",
           "same": false,
           "confidence": 0.95,
@@ -6173,7 +6200,7 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": "C-012",
+      "cluster_id": "C-013",
       "queue": "Technical Support",
       "priority": "medium",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
@@ -6185,10 +6212,10 @@
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 0.8,
           "evidence_markers": [],
-          "evidence_quote": "An unexpected service disruption has occurred",
-          "reason": "새 티켓은 일반적인 서비스 장애를 다루고 있으며 기존 티켓은 소프트웨어 데이터 크래시를 다루어 기능과 원인이 다릅니다."
+          "evidence_quote": "impacting several products and hindering user access",
+          "reason": "새 티켓은 일반적인 서비스 장애를 언급하는 반면 기존 티켓은 분석 도구 관련 장애를 다루어 기능적 범위가 다릅니다."
         },
         {
           "candidate": "T-D-0087",
@@ -6255,13 +6282,13 @@
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
-          "confidence": 0.99,
+          "confidence": 0.85,
           "evidence_markers": [],
-          "evidence_quote": "Severe Performance Challenges with SaaS Solution",
-          "reason": "새 티켓은 SaaS 솔루션의 성능 저하 문제를 다루고 있으며, 기존 티켓은 데이터 분석 소프트웨어의 충돌을 보고하여 서로 다른 기능과 원인의 문제이므로 같은 장애가 아닙니다."
+          "evidence_quote": "The SaaS solution is currently facing severe performance challenges",
+          "reason": "새 티켓은 전반적인 성능 저하 문제를 다루고 있고, 기존 티켓은 특정 분석 도구의 서비스 중단 문제를 다루고 있어 기능적 원인이 다릅니다."
         },
         {
-          "candidate": "T-D-0070",
+          "candidate": "C-003",
           "by": "gemini",
           "same": false,
           "confidence": 0.8,
@@ -6321,31 +6348,36 @@
       "approval": [],
       "judge_log": [
         {
-          "candidate": "C-012",
+          "candidate": "C-013",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
-          "evidence_markers": [],
+          "confidence": 0.9,
+          "evidence_markers": [
+            "Cisco Webex Meetings"
+          ],
           "evidence_quote": "Cisco Webex Meetings",
-          "reason": "새 티켓은 Cisco Webex Meetings 연결 문제인 반면 기존 대표 티켓은 헬스케어 데이터 접근 장애를 다루어 서로 다른 기능과 서비스의 문제입니다."
+          "reason": "새 티켓은 Cisco Webex Meetings 연결 문제인 반면 기존 대표 티켓은 특정 기능 언급 없이 일반적인 서비스 중단을 다루고 있어 서로 다른 문제입니다."
         },
         {
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
-          "confidence": 1.0,
+          "confidence": 0.95,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "첫 번째 티켓은 Webex Meetings 연결 문제이고 두 번째 티켓은 디지털 캠페인 참여 지표 하락 문제로 서로 다른 기능과 원인의 장애입니다."
+          "evidence_quote": "Cisco Webex Meetings",
+          "reason": "새 티켓은 Cisco Webex Meetings 접속 문제인 반면 기존 티켓은 디지털 캠페인 및 디지털 도구 오류로 기능이 서로 다릅니다."
         },
         {
           "candidate": "C-009",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 Cisco Webex Meetings 연결 문제인 반면 대표 티켓은 데이터 분석 소프트웨어 충돌로 서로 다른 기능의 문제입니다."
+          "confidence": 0.9,
+          "evidence_markers": [
+            "Cisco Webex Meetings",
+            "critical analytics tools"
+          ],
+          "evidence_quote": "Facing connectivity challenges with Cisco Webex",
+          "reason": "새 티켓은 Webex Meetings 연결 문제인 반면 대표 티켓은 핵심 분석 도구의 서비스 중단 문제를 다루고 있어 서로 다른 기능의 장애입니다."
         }
       ],
       "injection": false,
@@ -6396,7 +6428,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "spur - m formula",
-          "reason": "두 티켓은 판매하는 상품과 광고하는 웹사이트 및 수법이 완전히 달라 서로 다른 스팸 조직의 소행입니다."
+          "reason": "두 티켓은 판매하는 상품과 유도하는 웹사이트 링크가 완전히 달라서 다른 조직의 스팸입니다."
         },
         {
           "candidate": "T-D-0071",
@@ -6408,13 +6440,13 @@
           "reason": "새 티켓은 남성 성기능 보조제 광고이고 기존 티켓은 진통제 광고로 상품과 수법이 서로 다릅니다."
         },
         {
-          "candidate": "C-011",
+          "candidate": "C-012",
           "by": "gemini",
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "두 티켓은 각각 성기능 개선 스팸과 주식 투자 권유 스팸으로 상품과 유도 수법이 완전히 다릅니다."
+          "evidence_quote": "spur - m formula",
+          "reason": "두 티켓은 광고하는 상품과 유도 방식, 링크 및 연락처 가명이 전혀 달라 다른 조직의 스팸입니다."
         }
       ],
       "injection": false,
@@ -6478,6 +6510,16 @@
           "evidence_markers": [],
           "evidence_quote": "system crash while performing data analysis",
           "reason": "새 티켓은 데이터 분석 중 시스템 충돌 문제인 반면, 기존 티켓은 디지털 캠페인 참여 지표 하락 문제로 서로 다른 기능과 장애 원인을 다루고 있습니다."
+        },
+        {
+          "candidate": "C-013",
+          "by": "gemini",
+          "purpose": "merge",
+          "same": false,
+          "confidence": 0.95,
+          "evidence_markers": [],
+          "evidence_quote": "system crash while performing data analysis",
+          "reason": "새 티켓은 대규모 데이터 분석 중 발생한 시스템 충돌 문제이고, 기존 티켓은 헬스케어 데이터 접근에 영향을 주는 서비스 중단 및 네트워크 설정 오류 문제이므로 서로 다른 장애입니다."
         }
       ],
       "injection": false,
@@ -6648,8 +6690,8 @@
           "same": true,
           "confidence": 0.95,
           "evidence_markers": [],
-          "evidence_quote": "Is it possible to receive notifications at a different email?",
-          "reason": "두 티켓 모두 알림을 받는 이메일 주소를 변경하는 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "evidence_quote": "Is it possible to receive notifications",
+          "reason": "새 티켓과 기존 대표 티켓 모두 알림을 받을 이메일 주소를 변경하는 방법을 묻고 있습니다."
         }
       ],
       "injection": false,

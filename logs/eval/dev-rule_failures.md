@@ -5,14 +5,12 @@
 | 실패 종류 | 건수 |
 |---|---|
 | 분류 오류 | 36 |
-| 못 묶음 | 6 |
+| 못 묶음 | 4 |
 
 | 건 ID | 실패 종류 | 정답 분류 | 정답 묶음 | 정답 조항 | 결과 분류 | 결과 조항 | 확신도 | 경로 | 결과 묶음 | 통계 검증 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| T-D-0045 | 못 묶음 | incident | INC-D1 |  | incident | NONE | 0.6 | cluster | C-005 | SKIPPED |
-| T-D-0050 | 못 묶음 | incident | INC-D1 |  | incident | NONE | 0.6 | cluster |  | SKIPPED |
+| T-D-0045 | 못 묶음 | incident | INC-D1 |  | incident | NONE | 0.6 | cluster |  | SKIPPED |
 | T-D-0053 | 못 묶음 | incident | INC-D1 |  | request | NONE | 0.6 | cluster |  | SKIPPED |
-| T-D-0073 | 못 묶음 | incident | INC-D1 |  | incident | NONE | 0.6 | cluster | C-005 | SKIPPED |
 | T-D-0075 | 못 묶음 | request | REP-D2 |  | request | NONE | 0.6 | cluster |  | SKIPPED |
 | T-D-0096 | 못 묶음 | request | REP-D2 |  | request | NONE | 0.6 | cluster |  | SKIPPED |
 | T-D-0001 | 분류 오류 | incident |  |  | request | NONE | 0.6 | cluster |  | SKIPPED |

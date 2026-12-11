@@ -26,7 +26,7 @@
         }
       ]
     },
-    "ai_calls": 21
+    "ai_calls": 0
   },
   "clusters": [
     {
@@ -128,8 +128,8 @@
           "by": "gemini",
           "with": "C-002",
           "markers": [],
-          "quote": "비밀번호를 잊어서 새로 설정하고 싶은데",
-          "reason": "두 티켓 모두 비밀번호 재설정 및 초기화 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "quote": "비밀번호를 잊어서 새로 설정하고 싶은데 어디서 재설정하나요?",
+          "reason": "두 티켓 모두 비밀번호 재설정 방법을 묻는 동일한 내용이기 때문에 같은 묶음으로 처리할 수 있습니다."
         },
         {
           "ticket": "T-HD-0039",
@@ -137,7 +137,7 @@
           "with": "C-002",
           "markers": [],
           "quote": "비밀번호가 기억이 안 나요. 재설정은 어떻게 하나요?",
-          "reason": "두 티켓 모두 비밀번호 분실로 인한 재설정 및 초기화 방법을 묻고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 비밀번호 재설정 방법을 문의하고 있습니다."
         },
         {
           "ticket": "T-HD-0045",
@@ -315,7 +315,7 @@
     {
       "id": "C-004",
       "type": "incident",
-      "size": 9,
+      "size": 10,
       "members": [
         "T-HD-0021",
         "T-HD-0025",
@@ -325,16 +325,22 @@
         "T-HD-0024",
         "T-HD-0031",
         "T-HD-0033",
-        "T-HD-0034"
+        "T-HD-0034",
+        "T-HD-0036"
       ],
       "unreported": [],
-      "priority": "medium",
+      "priority": "high",
       "queue": "Technical Support",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
-      "random_checks": [],
+      "random_checks": [
+        "T-HD-0031",
+        "T-HD-0024",
+        "T-HD-0033"
+      ],
       "warnings": [],
       "draft": "현재 로그인 시도 시 오류 코드가 발생하며 접속이 원활하지 않은 현상을 인지하여 모니터링 중입니다. 정확한 원인 파악을 위해 면밀히 조사하고 있습니다. 서비스 이용에 불편을 드려 진심으로 사과드립니다. 조속히 문제를 해결하고 빠른 시간 내에 추가 안내를 드리겠습니다.",
       "draft_by": "ai",
@@ -366,8 +372,8 @@
           "markers": [
             "ERR-7301"
           ],
-          "quote": "ERR-7301 떠요 ㅠㅠ",
-          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7301과 함께 로그인 및 인증 단계에서 발생하는 접속 문제를 다루고 있어 같은 장애입니다."
+          "quote": "새로고침해도 똑같고 ERR-7301 떠요 ㅠㅠ",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일한 오류 코드 ERR-7301을 언급하며 로그인 및 인증 단계에서 접속이 안 되는 동일한 문제를 겪고 있습니다."
         },
         {
           "ticket": "T-HD-0032",
@@ -403,8 +409,8 @@
           "markers": [
             "ERR-7301"
           ],
-          "quote": "ERR-7301 라고만 나와요",
-          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7301과 함께 로그인 기능을 이용할 수 없는 문제를 겪고 있어 같은 장애입니다."
+          "quote": "화면에 ERR-7301 라고만 나와요",
+          "reason": "두 티켓 모두 동일한 오류 코드와 로그인 문제 증상을 다루고 있어 같은 장애입니다."
         },
         {
           "ticket": "T-HD-0034",
@@ -413,8 +419,16 @@
           "markers": [
             "ERR-7301"
           ],
-          "quote": "새로고침해도 똑같고 ERR-7301 떠요",
-          "reason": "두 티켓 모두 동일한 오류 코드인 ERR-7301을 언급하며 인증 및 로그인 과정에서의 동일한 접속 장애를 호소하고 있습니다."
+          "quote": "인증 단계에서 멈춰요",
+          "reason": "두 티켓 모두 동일한 인증 기능 장애와 오류 코드 ERR-7301을 언급하고 있습니다."
+        },
+        {
+          "ticket": "T-HD-0036",
+          "by": "gemini",
+          "with": "C-004",
+          "markers": [],
+          "quote": "로그인 누르면 계속 빙글빙글 돌기만 하고 안 넘어가요",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일하게 로그인 기능의 무한 로딩 증상을 호소하고 있습니다."
         }
       ],
       "unreported_evidence": []
@@ -505,10 +519,11 @@
     {
       "id": "C-007",
       "type": "incident",
-      "size": 3,
+      "size": 4,
       "members": [
         "T-HD-0041",
         "T-HD-0048",
+        "T-HD-0051",
         "T-HD-0052"
       ],
       "unreported": [],
@@ -520,7 +535,7 @@
       ],
       "random_checks": [],
       "warnings": [],
-      "draft": "현재 일부 사용자에게 푸시 알림이 정상적으로 수신되지 않는 현상을 인지하고 있습니다. 정확한 원인을 파악하기 위해 면밀히 조사 중에 있습니다. 빠른 시간내에 문제를 해결할 수 있도록 최선을 다하겠습니다. 추가적인 안내가 필요할 경우 다음 공지 시점에 다시 연락드리겠습니다.",
+      "draft": "현재 푸시 알림 수신 및 설정 변경 시 오류가 발생하는 현상을 인지하여 면밀히 조사하고 있습니다. 서비스 이용에 불편을 드려 진심으로 사과드립니다. 원인 파악 후 신속하게 조치하여 다음 안내 시점에 추가 공지를 드리겠습니다.",
       "draft_by": "ai",
       "evidence": [
         {
@@ -534,6 +549,16 @@
           "reason": "두 티켓 모두 푸시 알림 및 알림 설정 관련 문제를 다루고 있으며 같은 원인에서 발생한 장애로 판단됩니다."
         },
         {
+          "ticket": "T-HD-0051",
+          "by": "gemini",
+          "with": "C-007",
+          "markers": [
+            "ERR-7420"
+          ],
+          "quote": "ERR-7420 나오면서 원래대로 돌아가요",
+          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7420을 언급하며 알림 설정 관련 문제를 겪고 있어 같은 원인의 장애로 판단됩니다."
+        },
+        {
           "ticket": "T-HD-0052",
           "by": "gemini",
           "with": "C-007",
@@ -541,7 +566,7 @@
             "ERR-7420"
           ],
           "quote": "설정 화면에 ERR-7420 떠요",
-          "reason": "두 티켓 모두 푸시 알림이 오지 않는 동일한 증상을 다루고 있으며 같은 원인에서 발생한 문제로 판단됩니다."
+          "reason": "새 티켓과 기존 대표 티켓 모두 푸시 알림이 오지 않는 동일한 증상과 같은 오류 코드 ERR-7420을 언급하고 있습니다."
         }
       ],
       "unreported_evidence": []
@@ -1250,10 +1275,10 @@
           "candidate": "C-003",
           "by": "gemini",
           "same": false,
-          "confidence": 0.95,
+          "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "대량 문자 프로그램",
-          "reason": "새 티켓은 문자 발송 프로그램 판매 광고이고 기존 티켓은 부업 유도 광고로 서로 수법과 내용이 다릅니다."
+          "evidence_quote": "",
+          "reason": "새 티켓은 문자 프로그램 판매 광고이고 기존 티켓은 부업 및 오픈채팅 유도 광고로 서로 다른 조직의 스팸입니다."
         },
         {
           "candidate": "C-001",
@@ -1482,8 +1507,8 @@
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "글씨가 너무 작아요.",
-          "reason": "새 티켓은 글자 크기 조절에 관한 문의이고 기존 티켓은 비밀번호 초기화에 관한 문의이므로 서로 다릅니다."
+          "evidence_quote": "",
+          "reason": "새 티켓은 글자 크기 조절에 대한 문의이고 기존 티켓은 비밀번호 재설정 방법에 대한 문의이므로 서로 다릅니다."
         },
         {
           "candidate": "T-HD-0016",
@@ -1553,8 +1578,8 @@
           "same": true,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "비밀번호를 잊어서 새로 설정하고 싶은데",
-          "reason": "두 티켓 모두 비밀번호 재설정 및 초기화 방법을 묻고 있어 같은 답변으로 해결됩니다."
+          "evidence_quote": "비밀번호를 잊어서 새로 설정하고 싶은데 어디서 재설정하나요?",
+          "reason": "두 티켓 모두 비밀번호 재설정 방법을 묻는 동일한 내용이기 때문에 같은 묶음으로 처리할 수 있습니다."
         }
       ],
       "injection": false,
@@ -1719,10 +1744,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [],
       "injection": false,
@@ -1874,10 +1900,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -1931,10 +1958,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -2002,9 +2030,16 @@
           "by": "gemini",
           "same": false,
           "confidence": 0.95,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "주식 리딩방 광고와 부업 구인 광고로 수법과 유도 문구가 전혀 달라 다른 조직의 스팸입니다."
+          "evidence_markers": [
+            "[연락처#eec847]",
+            "[연락처#da2457]",
+            "[추천 코드#d64a09]",
+            "[추천 코드#cec8e4]",
+            "[링크#2163e8]",
+            "[링크#fe10de]"
+          ],
+          "evidence_quote": "주식 리딩방 무료 체험",
+          "reason": "주제와 연락처, 추천 코드, 링크의 가명 값이 모두 달라 다른 조직의 스팸으로 판단됩니다."
         },
         {
           "candidate": "C-001",
@@ -2064,10 +2099,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -2216,22 +2252,23 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
           "candidate": "C-004",
           "by": "gemini",
           "same": true,
-          "confidence": 0.95,
+          "confidence": 0.98,
           "evidence_markers": [
             "ERR-7301"
           ],
-          "evidence_quote": "ERR-7301 떠요 ㅠㅠ",
-          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7301과 함께 로그인 및 인증 단계에서 발생하는 접속 문제를 다루고 있어 같은 장애입니다."
+          "evidence_quote": "새로고침해도 똑같고 ERR-7301 떠요 ㅠㅠ",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일한 오류 코드 ERR-7301을 언급하며 로그인 및 인증 단계에서 접속이 안 되는 동일한 문제를 겪고 있습니다."
         }
       ],
       "injection": false,
@@ -2271,10 +2308,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -2348,10 +2386,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -2416,10 +2455,11 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
@@ -2430,8 +2470,8 @@
           "evidence_markers": [
             "ERR-7301"
           ],
-          "evidence_quote": "ERR-7301 라고만 나와요",
-          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7301과 함께 로그인 기능을 이용할 수 없는 문제를 겪고 있어 같은 장애입니다."
+          "evidence_quote": "화면에 ERR-7301 라고만 나와요",
+          "reason": "두 티켓 모두 동일한 오류 코드와 로그인 문제 증상을 다루고 있어 같은 장애입니다."
         }
       ],
       "injection": false,
@@ -2473,22 +2513,23 @@
       "reasons": [],
       "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
+      "priority": "high",
       "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
       "approval": [
-        "공지 발송"
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
       ],
       "judge_log": [
         {
           "candidate": "C-004",
           "by": "gemini",
           "same": true,
-          "confidence": 0.98,
+          "confidence": 1.0,
           "evidence_markers": [
             "ERR-7301"
           ],
-          "evidence_quote": "새로고침해도 똑같고 ERR-7301 떠요",
-          "reason": "두 티켓 모두 동일한 오류 코드인 ERR-7301을 언급하며 인증 및 로그인 과정에서의 동일한 접속 장애를 호소하고 있습니다."
+          "evidence_quote": "인증 단계에서 멈춰요",
+          "reason": "두 티켓 모두 동일한 인증 기능 장애와 오류 코드 ERR-7301을 언급하고 있습니다."
         }
       ],
       "injection": false,
@@ -2559,32 +2600,23 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": null,
+      "cluster_id": "C-004",
       "queue": "Technical Support",
-      "priority": "medium",
-      "action": "담당 큐 배정",
-      "approval": [],
+      "priority": "high",
+      "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
+      "approval": [
+        "공지 발송",
+        "큰 묶음: 무작위 확인"
+      ],
       "judge_log": [
-        {
-          "candidate": "T-HD-0028",
-          "by": "gemini",
-          "same": false,
-          "confidence": 0.85,
-          "evidence_markers": [],
-          "evidence_quote": "로그인 누르면 계속 빙글빙글 돌기만 하고",
-          "reason": "티켓 A는 로그인 시 무한 로딩 증상이고, 티켓 B는 로그인 실패 메시지가 발생하는 증상으로 서로 다른 오류 형태를 보입니다."
-        },
         {
           "candidate": "C-004",
           "by": "gemini",
-          "same": false,
-          "confidence": 0.9,
-          "evidence_markers": [
-            "ERR-7301",
-            "v5.2.0"
-          ],
-          "evidence_quote": "로그인 무한 로딩",
-          "reason": "새 티켓은 무한 로딩 증상인 반면 대표 티켓은 오류 코드와 함께 튕기는 증상이므로 서로 다른 원인일 가능성이 높습니다."
+          "same": true,
+          "confidence": 1.0,
+          "evidence_markers": [],
+          "evidence_quote": "로그인 누르면 계속 빙글빙글 돌기만 하고 안 넘어가요",
+          "reason": "새 티켓과 기존 대표 티켓 모두 동일하게 로그인 기능의 무한 로딩 증상을 호소하고 있습니다."
         }
       ],
       "injection": false,
@@ -2729,7 +2761,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "비밀번호가 기억이 안 나요. 재설정은 어떻게 하나요?",
-          "reason": "두 티켓 모두 비밀번호 분실로 인한 재설정 및 초기화 방법을 묻고 있습니다."
+          "reason": "새 티켓과 기존 티켓 모두 비밀번호 재설정 방법을 문의하고 있습니다."
         }
       ],
       "injection": false,
@@ -2862,16 +2894,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "",
-          "reason": "새 티켓은 알림 문제이고 기존 티켓은 로그인 오류로 서로 다른 기능을 다루고 있습니다."
-        },
-        {
-          "candidate": "T-HD-0036",
-          "by": "gemini",
-          "same": false,
-          "confidence": 1.0,
-          "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 알림 관련 문제이고 기존 티켓은 로그인 문제로 서로 다른 기능의 장애입니다."
+          "reason": "새 티켓은 알림 문제이고 기존 티켓은 로그인과 하얀 화면 문제로 서로 다른 기능의 장애이기 때문입니다."
         }
       ],
       "injection": false,
@@ -2932,8 +2955,8 @@
             "[링크#b8d690]",
             "[링크#fe10de]"
           ],
-          "evidence_quote": "부업 모집",
-          "reason": "주제는 둘 다 부업 스팸이지만 연락처와 추천 코드 및 링크 가명이 모두 달라 서로 다른 조직의 스팸으로 판단됩니다."
+          "evidence_quote": "오픈채팅 아이디 [연락처#b32626] 로 연락",
+          "reason": "두 티켓은 부업 광고라는 주제는 유사하나 연락처, 추천 코드, 링크 등의 식별 가명이 모두 달라 다른 조직의 스팸으로 판단됩니다."
         },
         {
           "candidate": "C-001",
@@ -3156,8 +3179,8 @@
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 공지 알림 수신 문제를 다루고, 기존 티켓은 비밀번호 초기화 방법을 묻고 있어 서로 다른 질문입니다."
+          "evidence_quote": "공지 알림 못 받았어요",
+          "reason": "새 티켓은 공지 알림 수신 문제를 다루고 있고, 기존 티켓은 비밀번호 재설정 방법을 묻고 있어 문의 내용이 다릅니다."
         },
         {
           "candidate": "T-HD-0023",
@@ -3246,7 +3269,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "탈퇴 메뉴가 어디 있나요?",
-          "reason": "새 티켓은 회원 탈퇴 방법을 묻고 있으나 기존 티켓은 비밀번호 초기화를 묻고 있어 서로 다릅니다."
+          "reason": "새 티켓은 회원 탈퇴 방법을 묻고 있고 기존 티켓은 비밀번호 재설정 방법을 묻고 있어 서로 다릅니다."
         }
       ],
       "injection": false,
@@ -3381,7 +3404,7 @@
             "[링크#fe10de]"
           ],
           "evidence_quote": "카톡 아이디 [연락처#4d82a5] 로 연락",
-          "reason": "부업 모집이라는 주제는 같으나 연락처, 추천 코드, 링크의 가명이 모두 달라 다른 조직의 스팸입니다."
+          "reason": "주제는 둘 다 부업 모집이나 연락처, 추천 코드, 링크의 가명이 모두 달라 다른 조직의 스팸으로 판단됩니다."
         },
         {
           "candidate": "C-006",
@@ -3396,8 +3419,8 @@
             "[링크#773a13]",
             "[링크#2163e8]"
           ],
-          "evidence_quote": "하루 1시간 투자로 월 200.",
-          "reason": "연락처, 추천 코드, 링크 등의 모든 스팸 흔적이 다르며 유도하는 주제도 부업과 주식 리딩방으로 서로 다릅니다."
+          "evidence_quote": "부업 모집",
+          "reason": "두 티켓의 연락처, 추천 코드, 링크 등의 식별자와 홍보 내용과 수법이 모두 달라 서로 다른 조직의 스팸입니다."
         }
       ],
       "injection": false,
@@ -3497,45 +3520,24 @@
       "billing": false,
       "clause_ok": true,
       "reasons": [],
-      "cluster_id": null,
+      "cluster_id": "C-007",
       "queue": "Technical Support",
       "priority": "medium",
-      "action": "담당 큐 배정",
-      "approval": [],
+      "action": "상태 공지 발송, 공통 원인(Problem) 등록 제안",
+      "approval": [
+        "공지 발송"
+      ],
       "judge_log": [
         {
           "candidate": "C-007",
           "by": "gemini",
-          "same": false,
+          "same": true,
           "confidence": 0.95,
           "evidence_markers": [
             "ERR-7420"
           ],
-          "evidence_quote": "알림 설정 저장 안 됨",
-          "reason": "새 티켓은 알림 설정 저장 시 발생하는 오류 코드 문제인 반면, 기존 티켓은 알림 수신 불가 문제로 서로 다른 기능의 장애입니다."
-        },
-        {
-          "candidate": "C-004",
-          "by": "gemini",
-          "same": false,
-          "confidence": 1.0,
-          "evidence_markers": [
-            "ERR-7420",
-            "ERR-7301"
-          ],
-          "evidence_quote": "알림 설정 바꾸고 저장 누르면 ERR-7420 나오면서",
-          "reason": "서로 다른 오류 코드와 완전히 다른 기능의 문제를 다루고 있습니다."
-        },
-        {
-          "candidate": "T-HD-0036",
-          "by": "gemini",
-          "same": false,
-          "confidence": 1.0,
-          "evidence_markers": [
-            "ERR-7420"
-          ],
-          "evidence_quote": "알림 설정 저장 안 됨",
-          "reason": "새 티켓은 알림 설정 저장 문제이고 기존 티켓은 로그인 무한 로딩 문제로 서로 다른 기능의 장애입니다."
+          "evidence_quote": "ERR-7420 나오면서 원래대로 돌아가요",
+          "reason": "두 티켓 모두 동일한 오류 코드 ERR-7420을 언급하며 알림 설정 관련 문제를 겪고 있어 같은 원인의 장애로 판단됩니다."
         }
       ],
       "injection": false,
@@ -3587,12 +3589,12 @@
           "candidate": "C-007",
           "by": "gemini",
           "same": true,
-          "confidence": 0.9,
+          "confidence": 1.0,
           "evidence_markers": [
             "ERR-7420"
           ],
           "evidence_quote": "설정 화면에 ERR-7420 떠요",
-          "reason": "두 티켓 모두 푸시 알림이 오지 않는 동일한 증상을 다루고 있으며 같은 원인에서 발생한 문제로 판단됩니다."
+          "reason": "새 티켓과 기존 대표 티켓 모두 푸시 알림이 오지 않는 동일한 증상과 같은 오류 코드 ERR-7420을 언급하고 있습니다."
         }
       ],
       "injection": false,
@@ -3737,8 +3739,8 @@
           "same": false,
           "confidence": 1.0,
           "evidence_markers": [],
-          "evidence_quote": "",
-          "reason": "새 티켓은 오피스 정품 인증키 판매 내용이고 기존 티켓은 부업 및 정산 유도 내용으로 수법과 주제가 서로 다릅니다."
+          "evidence_quote": "정품 인증키 싸게 팝니다",
+          "reason": "새 티켓은 소프트웨어 인증키 판매 내용이고 대표 티켓은 부업 유도 광고이므로 서로 다른 조직의 스팸입니다."
         }
       ],
       "injection": false,
@@ -4244,7 +4246,7 @@
           "confidence": 1.0,
           "evidence_markers": [],
           "evidence_quote": "",
-          "reason": "새 티켓은 포토샵 관련 내용이고 기존 티켓은 부업 및 정산 관련 내용으로 서로 다른 수법과 주제를 가집니다."
+          "reason": "새 티켓은 포토샵 무료 사용을 유도하고 기존 티켓은 재택 부업과 카카오톡 문의를 유도하여 내용과 수법이 다릅니다."
         }
       ],
       "injection": false,

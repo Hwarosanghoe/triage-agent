@@ -244,3 +244,22 @@ def test_merge_skips_cluster_with_different_error_code():
     chosen = {"kind": "cluster", "id": search.id, "rep": "T-001"}
     state = {"candidates": [chosen, {"kind": "cluster", "id": cart.id, "rep": "T-002"}]}
     assert _merge_targets(b, b.tickets["T-003"], state, chosen, []) == []
+
+
+def test_cluster_candidate_shows_most_similar_member_not_first():
+    """기존 묶음과 비교할 때 AI에 보여 줄 대표 글은 첫 건이 아니라 새 글과 가장 비슷한 멤버 (DECISION_LOG 12/11)."""
+    from agent.nodes.retrieve_candidates import retrieve_candidates
+    b = _prepared_batch([t(1, 0, "로그인 오류", "로그인 버튼 누르면 앱이 튕겨요"),
+                         t(2, 10, "로그인 무한 로딩", "로그인 누르면 계속 빙글빙글 돌기만 하고 안 넘어가요"),
+                         t(3, 20, "로그인 무한 로딩", "로그인 누르면 계속 빙글빙글 돌기만 하고 안 넘어가요 확인 부탁드립니다"),
+                         t(4, 0, "알림 안 옴", "알림이 하나도 안 와요"),
+                         t(5, 10, "알림 오류", "알림 설정 화면에 ERR-7420 떠요"),
+                         t(6, 30, "알림 저장 안 됨", "설정 저장 누르면 ERR-7420 나와요")])
+    b.new_cluster("incident", ["T-001", "T-002"])
+    out = retrieve_candidates({"ticket_id": "T-003", "category": "incident"}, {"configurable": {"batch": b}})
+    assert out["candidates"][0]["rep"] == "T-002"       # 같은 문장의 멤버
+    assert out["candidates"][0]["anchor"] == "T-001"    # 묶음 합치기 판단은 첫 건과
+    b.new_cluster("incident", ["T-004", "T-005"])
+    out = retrieve_candidates({"ticket_id": "T-006", "category": "incident"}, {"configurable": {"batch": b}})
+    top = next(c for c in out["candidates"] if c["id"] == "C-002")
+    assert top["rep"] == "T-005" and top["codes"] == ["ERR-7420"]   # 같은 오류 코드를 쓴 멤버
