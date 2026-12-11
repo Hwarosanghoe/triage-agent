@@ -1,5 +1,4 @@
 langgraph
-anthropic
+google-genai
 python-dotenv
-requests
 pytest

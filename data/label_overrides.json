@@ -1,0 +1,22 @@
+[
+  {
+    "ticket_id": "TCK-NORM-001",
+    "source_file": "data/dev/sample_batch.jsonl",
+    "field": "cluster_id",
+    "from": null,
+    "to": "INC-01",
+    "reason": "계정 관리 포털 오프라인·로그인 불가 내용으로, 같은 배치에 심은 로그인 장애 묶음 INC-01과 같은 장애입니다. 에이전트가 맞게 묶으면 오답으로 채점되는 문제를 막습니다.",
+    "by": "정명성",
+    "date": "2026-12-10"
+  },
+  {
+    "ticket_id": "TCK-NORM-001",
+    "source_file": "data/dev/sample_batch.jsonl",
+    "field": "cluster_type",
+    "from": null,
+    "to": "incident",
+    "reason": "위 cluster_id 보정에 맞춘 묶음 종류",
+    "by": "정명성",
+    "date": "2026-12-10"
+  }
+]

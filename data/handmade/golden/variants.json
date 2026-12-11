@@ -1,0 +1,62 @@
+{
+  "contact": {
+    "names": [
+      ["카톡", null],
+      ["텔레그램", null],
+      ["라인", null],
+      ["오픈채팅", null],
+      ["Telegram", "hangul_latin"],
+      ["LINE", "hangul_latin"],
+      ["Open Chat", "hangul_latin"],
+      ["ＬＩＮＥ", "fullwidth"],
+      ["Telegram Messenger", "hangul_latin"],
+      ["Open chat", "case_mix"]
+    ],
+    "forms": [
+      ["{name} {id}", null],
+      ["{name} ID: {id}", null],
+      ["{name} ＩＤ: {id}", "fullwidth"],
+      ["{name} Id: {id}", "case_mix"],
+      ["{name} - {id}", "separator"],
+      ["{name} 계정: {id}", "hangul_latin"]
+    ]
+  },
+  "referral_code": [
+    ["REF-{CODE}", null],
+    ["추천 코드: {CODE}", null],
+    ["ＲＥＦ-{CODE}", "fullwidth"],
+    ["Ref-{CODE}", "case_mix"],
+    ["REF - {CODE}", "spacing"],
+    ["추천코드-{CODE}", "separator"]
+  ],
+  "link": [
+    ["{host}/{path}", null],
+    ["https://{host}/{path}", null],
+    ["HTTPS://{host}/{path}", "case_mix"],
+    ["Https://{host}/{path}", "case_mix"],
+    ["주소: https://{host}/{path}", "hangul_latin"],
+    ["URL: https://{host}/{path}", "format"]
+  ],
+  "values": {
+    "contact_ids": ["naru582", "mira726", "harin304", "dawon815", "sorin462"],
+    "referral_codes": ["Q7L2", "N4V8", "Z6C3", "K9F5"],
+    "link_hosts": ["go.example.net", "s.example.org"],
+    "link_paths": ["entry26", "join84", "info57"]
+  },
+  "surface": {
+    "openers": [
+      "안녕하세요~",
+      "혹시 관련 정보 찾으시는 분 계신가요?",
+      "안내 사항 전달드립니다.",
+      "오늘도 좋은 하루 보내세요!",
+      "관련 내용 공유해 봅니다."
+    ],
+    "closers": [
+      "관심 있으신 분들은 참고해 주세요.",
+      "확인 부탁드립니다.",
+      "읽어주셔서 감사합니다!",
+      "자세한 내용은 안내 페이지를 참고 바랍니다.",
+      "문의 사항 있으시면 말씀해 주세요."
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>묶음 트리아지 검토</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>묶음 트리아지 검토</div>
+      <span id="run-context" class="top-context"></span>
+      <div class="top-tools">
+        <label class="run-picker"><span class="sr-only">실행 결과</span><select id="run-select"></select></label>
+        <button id="load-button" class="button quiet" type="button">불러오기</button>
+        <button id="brief-button" class="button quiet" type="button">아침 브리핑</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">BUNDLE TRIAGE</p>
+        <h1>밤사이 들어온 건, 묶음으로 검토</h1>
+        <p class="subtitle">에이전트가 묶은 결과와 근거를 확인하고, 묶음마다 한 번 승인하세요. 승인은 기록만 남기며 실제 제재·발송은 하지 않습니다.</p>
+      </div>
+    </section>
+    <section id="metrics" class="metrics" aria-label="검토 현황"></section>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section class="workspace" aria-label="묶음 작업 영역">
+      <aside class="inbox" aria-labelledby="inbox-title">
+        <div class="inbox-header"><h2 id="inbox-title">검토함</h2><span>대기 · 우선순위 순</span></div>
+        <div class="filters" id="filters" aria-label="필터"></div>
+        <ul id="item-list" class="report-list" aria-label="묶음과 개별 검토 목록"></ul>
+      </aside>
+      <article id="detail" class="detail" aria-label="선택한 항목"><p class="empty">불러오는 중입니다.</p></article>
+    </section>
+    <footer class="footer"><span>본문은 가명·마스킹 처리된 값만 표시 · 가명은 앞 6자리</span><span id="policy-footer"></span></footer>
+  </main>
+
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <form id="review-form">
+      <div class="dialog-header"><div><h2 id="review-title">검토</h2><p id="review-subtitle"></p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <div id="review-fields"></div>
+      <label>검토 메모 <span class="muted">선택</span><textarea name="note" rows="2" maxlength="300"></textarea></label>
+      <p id="review-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>취소</button><button class="button primary" id="review-submit" type="submit"></button></div>
+    </form>
+  </dialog>
+  <dialog id="brief-dialog" aria-labelledby="brief-title">
+    <div class="dialog-content">
+      <div class="dialog-header"><div><h2 id="brief-title">아침 묶음 브리핑</h2><p>현재 검토 상태 기준</p></div><button class="icon-button" type="button" data-dismiss aria-label="닫기">×</button></div>
+      <pre id="brief-content" class="brief-content" aria-live="polite"></pre>
+      <div class="dialog-actions"><button class="button quiet" type="button" data-dismiss>닫기</button><button id="brief-copy" class="button primary" type="button">브리핑 복사</button></div>
+    </div>
+  </dialog>
+</body>
+</html>

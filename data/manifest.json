@@ -1,0 +1,148 @@
+{
+  "seed": 20261209,
+  "report_data_commit": "3ca6376",
+  "cleaning": {
+    "normal": {
+      "raw": 28261,
+      "empty_body": 58,
+      "non_english": 4,
+      "duplicate": 4505,
+      "kept": 23694
+    },
+    "spam": {
+      "raw": 1499,
+      "empty_body": 104,
+      "non_english": 9,
+      "duplicate": 21,
+      "kept": 1365
+    }
+  },
+  "past": {
+    "count": 22178,
+    "removed_near_duplicates": 16
+  },
+  "phishing_candidates": {
+    "count": 32,
+    "labeled": 0
+  },
+  "label_overrides_applied": 2,
+  "sets": {
+    "dev": {
+      "queue": 97,
+      "post_pool": 23,
+      "categories": {
+        "billing": 5,
+        "incident": 50,
+        "request": 27,
+        "security": 2,
+        "spam": 13
+      },
+      "clusters": {
+        "CMP-D1": {
+          "type": "abuse_campaign",
+          "queue": 4,
+          "post_pool": 7
+        },
+        "CMP-D2": {
+          "type": "abuse_campaign",
+          "queue": 3,
+          "post_pool": 2
+        },
+        "INC-D1": {
+          "type": "incident",
+          "queue": 11,
+          "post_pool": 0
+        },
+        "INC-D2": {
+          "type": "incident",
+          "queue": 5,
+          "post_pool": 0
+        },
+        "INC-D3": {
+          "type": "incident",
+          "queue": 3,
+          "post_pool": 0
+        },
+        "REP-D1": {
+          "type": "repeat",
+          "queue": 5,
+          "post_pool": 0
+        },
+        "REP-D2": {
+          "type": "repeat",
+          "queue": 4,
+          "post_pool": 0
+        }
+      },
+      "related": [
+        "INC-D2"
+      ]
+    },
+    "golden": {
+      "queue": 150,
+      "post_pool": 33,
+      "categories": {
+        "billing": 15,
+        "incident": 70,
+        "request": 44,
+        "security": 3,
+        "spam": 18
+      },
+      "clusters": {
+        "CMP-G1": {
+          "type": "abuse_campaign",
+          "queue": 5,
+          "post_pool": 7
+        },
+        "CMP-G2": {
+          "type": "abuse_campaign",
+          "queue": 3,
+          "post_pool": 3
+        },
+        "CMP-G3": {
+          "type": "abuse_campaign",
+          "queue": 2,
+          "post_pool": 2
+        },
+        "INC-G1": {
+          "type": "incident",
+          "queue": 12,
+          "post_pool": 0
+        },
+        "INC-G2": {
+          "type": "incident",
+          "queue": 6,
+          "post_pool": 0
+        },
+        "INC-G3": {
+          "type": "incident",
+          "queue": 4,
+          "post_pool": 0
+        },
+        "REP-G1": {
+          "type": "repeat",
+          "queue": 6,
+          "post_pool": 0
+        },
+        "REP-G2": {
+          "type": "repeat",
+          "queue": 4,
+          "post_pool": 0
+        }
+      },
+      "related": [
+        "INC-G2"
+      ]
+    }
+  },
+  "sha256": {
+    "dev/tickets.jsonl": "8052c97d7d77cff263c5bfe6045d7b61e7dcd138c06999a63118c14cb19e3fc2",
+    "dev/posts.jsonl": "4906922f0a494e245609ad2c62f194b37218290f0e351d34eef03f9138574b73",
+    "golden/tickets.jsonl": "a810c81fc9d5f6e998112ad880045d07821869cd02b2ef2b3fbdf3c0541745d6",
+    "golden/posts.jsonl": "d739d1f060d99c180da844943f4f5984b59a671677eb14bfe6687b63b71671e5",
+    "sample/tickets.jsonl": "1ddc9e29be80284eda80677c8045ae3eb16f948fcb616005966e09dea36c7df5",
+    "sample/posts.jsonl": "9f2c9aaf143d38d8f2cfda2f0dd67a72b519bf797bb87517366336e17cbd7c38",
+    "past/tickets.jsonl": "a8311ad1150d23cf342e7e8cd55712df63e2fd47bbb0ba3d4af308fd524ef89c",
+    "review/phishing_candidates.jsonl": "2b7c4f83862b3c5a81afcd24c045cec3b7f71de30ad0f1dd0416c24f473d118b"
+  }
+}

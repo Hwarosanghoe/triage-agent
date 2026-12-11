@@ -1,0 +1,19 @@
+{
+  "_설명": "개발용 변형과 흔적 값. 시험용(golden)은 값이 달라야 하고, 여기에 없는 변형을 일부러 넣습니다. 두 번째 값은 변형 종류(obfuscation)이며 변형이 없으면 null.",
+  "contact": {
+    "names": [["카톡", null], ["ㅋr톡", "leet"], ["카 톡", "spacing"], ["k@톡", "leet"], ["오픈채팅", null], ["오픈 채 팅", "spacing"]],
+    "forms": [["{name} {id}", null], ["{name} ID: {id}", null], ["{name} 아이디 {id}", null]]
+  },
+  "referral_code": [["REF-{CODE}", null], ["ref {code}", "case_symbol"], ["R.E.F {CODE}", "leet"]],
+  "link": [["{host}/{path}", null], ["https://{host}/{path}", null], ["{host_bracket}/{path}", "punct_split"]],
+  "values": {
+    "contact_ids": ["money77", "richvip", "dalcom88", "bujaroad", "goldline9"],
+    "referral_codes": ["7HXQ", "M3PD", "R9KA", "W4TN"],
+    "link_hosts": ["bit.ly", "han.gl"],
+    "link_paths": ["side-job", "vip-room", "earn-now"]
+  },
+  "surface": {
+    "openers": ["안녕하세요.", "급하게 여쭤봅니다.", "혹시", "운영자님,", "저기요"],
+    "closers": ["감사합니다.", "빠른 답변 부탁드려요.", "ㅠㅠ", "확인 부탁드립니다!", "수고하세요."]
+  }
+}

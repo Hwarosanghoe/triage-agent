@@ -3,6 +3,11 @@
 
 # 수집 원본
 data/raw/
+# 팀원 데이터 저장소 clone (Hwarosanghoe/report_data). 원본은 그쪽 저장소에서 관리, 여기에 다시 올리지 않음
+data/raw/report_data/
+
+# 과거 문의 저장소: 21MB, 어댑터(python -m scripts.data.build)로 다시 만듦
+data/past/
 
 # Python
 __pycache__/
@@ -10,10 +15,16 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# AI 응답·임베딩 캐시, 사용량 기록 (agent/llm.py)
+.cache/
+
 # 로컬 상태
 tracker/*.db
-prototype/.triage-data/
+demo/*/.triage-data/
 
 # 개인 도구 설정 (대회 기록용 훅)
 .codex/
 gachon-codex-hook.cjs
+
+# 실행 결과 (마스킹된 값만 있지만 매번 바뀜). 체크인·발표용은 logs/samples/로 골라 복사
+logs/runs/
