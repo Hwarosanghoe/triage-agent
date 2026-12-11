@@ -16,11 +16,11 @@ RANDOM_CHECKS = 3             # 무작위 확인 건수
 PSEUDONYM_STORE_LEN = 16      # 가명 저장 길이
 PSEUDONYM_SHOW_LEN = 6        # 가명 화면 표시 길이
 SPACED_JOIN_MIN = 4           # 띄어쓰기 붙이기 최소 글자 수
-RELATED_WINDOW_HOURS = 2      # 결제 건 ↔ 장애 묶음 연결 시간대
-INCIDENT_WINDOW_HOURS = 3     # 장애 묶기 시간 범위 (임시값, DECISION_LOG.md 참고)
+RELATED_WINDOW_HOURS = 2      # 결제 건 ↔ 장애 묶음 연결 시간대 (12/11 확정)
+INCIDENT_WINDOW_HOURS = 3     # 장애 묶기 시간 범위 (12/11 확정, DECISION_LOG.md)
 MAX_CANDIDATES = 3            # AI에 묻는 후보 수
-CONFIDENCE_MIN = 0.6          # 확신도 기준: 이보다 낮은 분류·같은 묶음 판단은 검토 큐로 (임시값)
-WARN_SIMILARITY = 0.9         # 임베딩 경고: 캠페인 글이 정상 문의와 이 이상 비슷하면 경고 (임시값, 코사인)
+CONFIDENCE_MIN = 0.6          # 확신도 기준: 이보다 낮은 분류·같은 묶음 판단은 검토 큐로 (12/11 확정)
+WARN_SIMILARITY = 0.8         # 임베딩 경고: 캠페인 글이 정상 문의와 이 이상 비슷하면 경고 (코사인, 12/11 0.9→0.8 확정)
 CONFORMAL_ALPHA = 0.1         # 통계 검증(Gate 2) 유의수준: p-value가 이 값보다 큰 분류만 예측 집합에 넣음
 CONFORMAL_MIN = 10            # 통계 검증 기준선을 만들 때 분류(스팸·정상)마다 필요한 최소 건수
 

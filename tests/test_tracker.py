@@ -142,8 +142,9 @@ def test_view_shows_only_short_pseudonyms(tr):
 def test_app_rejects_path_outside_runs(tr):
     t, run = tr
     app = App(t, run)
-    with pytest.raises(ReviewError):
-        app.handle("POST", "/api/load", {"file": "../../.env"})
+    for bad in ("../../.env", "samples/../../.env", "runs/../x.json", "other/x.json", "samples/없는파일.json"):
+        with pytest.raises(ReviewError):
+            app.handle("POST", "/api/load", {"file": bad})
     status, _ = app.handle("GET", "/api/nothing", {})
     assert status == 404
 

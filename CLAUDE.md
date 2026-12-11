@@ -65,15 +65,15 @@
 | 무작위 확인 건수 | 3건 | 승인 화면 |
 | 가명 길이 | 저장 16자리, 표시 6자리 | `markers.py`, 화면 |
 | 띄어쓰기 붙이기 | 4글자 이상 | `markers.py` 정규화 |
-| 결제 건 연결 시간대 | 장애 묶음의 첫 건 ~ 마지막 건 ±2시간 **(임시)** | `link_related` (선택) |
+| 결제 건 연결 시간대 | 장애 묶음의 첫 건 ~ 마지막 건 ±2시간 | `link_related` (선택) |
 | AI에 묻는 후보 수 | 상위 3건 | `retrieve_candidates` |
-| 장애 묶기 시간 범위 | 3시간 **(임시)** | `judge_same_cluster` 후보 범위 |
-| 확신도 기준 | 0.6 **(임시)** — 이보다 낮은 분류·같은 묶음 판단은 검토 큐 | `check_policy_clause`, `verify` |
-| 임베딩 경고 기준 | 코사인 0.9 **(임시)** | `embedding_check` |
+| 장애 묶기 시간 범위 | 3시간 | `judge_same_cluster` 후보 범위 |
+| 확신도 기준 | 0.6 — 이보다 낮은 분류·같은 묶음 판단은 검토 큐 | `check_policy_clause`, `verify` |
+| 임베딩 경고 기준 | 코사인 0.8 | `embedding_check` |
 | 통계 검증 유의수준 | 0.1 (p-value가 이보다 큰 분류만 예측 집합) | `conformal`, `check_policy_clause` |
 | 통계 검증 기준선 최소 건수 | 분류(스팸·정상)마다 10건 | `build_calibration` |
 
-코드에서는 이 값들을 `agent/rules.py`의 상수로만 씁니다. 숫자를 바꾸면 README와 이 표도 같이 고칩니다. **(임시)** 값은 `data/dev/`로 확인한 뒤 확정하고 `DECISION_LOG.md`에 남깁니다.
+코드에서는 이 값들을 `agent/rules.py`의 상수로만 씁니다. 숫자를 바꾸면 README와 이 표도 같이 고칩니다. 임시값은 12/11 개발용으로 확인해 모두 확정했습니다(`DECISION_LOG.md`). 기능 동결 뒤에는 바꾸지 않습니다.
 
 ## 우선순위 규칙
 

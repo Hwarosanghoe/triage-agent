@@ -1,6 +1,9 @@
 """묶음 검토 화면 서버 (Python 표준 라이브러리만 사용).
 
+    python -m app.server                                       # 저장소에 든 시연용 결과(logs/samples/)로 바로 열기
     python -m app.server --run logs/runs/handmade-dev-gemini.json [--port 8000] [--reset]
+
+- API 키 없이 돌아갑니다. AI를 부르지 않고, 이미 만든 실행 결과 JSON만 읽습니다.
 
 - 에이전트 실행 결과를 tracker(SQLite)에 불러와, 묶음 단위로 검토·승인·되돌리기 합니다.
 - 승인 규칙은 tracker가 검사합니다. 화면은 결과를 보여 주기만 합니다.
@@ -25,7 +28,10 @@ from tracker.store import DEFAULT_DB, ReviewError, Tracker
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = Path(__file__).with_name("static")
-RUNS = ROOT / "logs" / "runs"
+RUNS = ROOT / "logs" / "runs"            # 직접 돌린 실행 결과 (git 제외)
+SAMPLES = ROOT / "logs" / "samples"      # 저장소에 넣은 시연용 실행 결과
+RUN_DIRS = {"samples": SAMPLES, "runs": RUNS}
+DEFAULT_RUN = SAMPLES / "demo-ko-gemini.json"
 MAX_BODY = 64 * 1024
 
 TYPE_KO = {"incident": "장애 묶음", "abuse_campaign": "어뷰징 캠페인 묶음", "repeat": "반복 문의 묶음"}
@@ -107,15 +113,17 @@ class App:
         if method == "GET" and path == "/api/brief":
             return 200, {"text": brief(t.state(run))}
         if method == "GET" and path == "/api/runs":
-            files = sorted(p.name for p in RUNS.glob("*.json")) if RUNS.exists() else []
-            source = next((r["source"] for r in t.runs() if r["id"] == run), "")
-            return 200, {"current": Path(source).name, "files": files}
+            files = [f"{name}/{p.name}" for name, folder in RUN_DIRS.items() if folder.exists()
+                     for p in sorted(folder.glob("*.json"))]
+            source = Path(next((r["source"] for r in t.runs() if r["id"] == run), ""))
+            return 200, {"current": f"{source.parent.name}/{source.name}", "files": files}
         if method == "POST" and path == "/api/load":
             name = str(payload.get("file", ""))
-            # 실행 결과 폴더 안의 파일 이름만 받습니다(경로 이동 방지).
-            if not re.fullmatch(r"[\w.-]+\.json", name) or not (RUNS / name).is_file():
-                raise ReviewError("logs/runs/ 안의 실행 결과 파일만 불러올 수 있습니다.")
-            self.run = t.load_run(RUNS / name, reset=bool(payload.get("reset")))
+            # "samples/파일.json" 또는 "runs/파일.json"만 받습니다(경로 이동 방지).
+            match = re.fullmatch(r"(samples|runs)/([\w.-]+\.json)", name)
+            if not match or not (RUN_DIRS[match[1]] / match[2]).is_file():
+                raise ReviewError("logs/samples/ 또는 logs/runs/ 안의 실행 결과 파일만 불러올 수 있습니다.")
+            self.run = t.load_run(RUN_DIRS[match[1]] / match[2], reset=bool(payload.get("reset")))
             return 200, view_state(t.state(self.run))
         if method == "POST" and path == "/api/open":
             t.open_item(run, str(payload.get("cluster")), str(payload.get("item")))
@@ -192,7 +200,8 @@ def make_handler(app: App):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="묶음 검토 화면")
-    parser.add_argument("--run", type=Path, required=True, help="에이전트 실행 결과 JSON (logs/runs/*.json)")
+    parser.add_argument("--run", type=Path, default=DEFAULT_RUN,
+                        help="에이전트 실행 결과 JSON (기본: 저장소에 든 시연용 logs/samples/demo-ko-gemini.json)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

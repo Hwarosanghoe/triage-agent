@@ -416,7 +416,19 @@ ITIL 4의 장애·요청·문제 구분에 업계 운영 관행(어뷰징, 결�
 
 ## 8. 평가 계획
 
-> 🚧 데이터와 에이전트가 완성된 뒤 진행합니다. 아직 측정한 결과는 없습니다.
+> 🚧 대표 결과는 **시험용 세트**로 잽니다. 시험용 세트는 12/11 기능 동결 뒤(태그 `freeze-1211`) 처음 실행하며, 실패 사례를 보고 규칙·프롬프트를 고치지 않습니다. 아래 "개발용 참고치"는 개발에 쓴 데이터로 잰 값이라 대표 결과로 쓰지 않습니다.
+
+**시험용 세트와 분리 방법**
+
+| 세트 | 처리 큐 | 게시글 풀 | 만든 방법 | 개발용과의 분리 |
+|---|---|---|---|---|
+| 영어 시험용 (`data/golden/`) | 150건 | 33건 | 어댑터가 원천 고객 문의·스팸에서 생성. 심은 묶음: 장애 3개(12·6·4건), 캠페인 3개, 반복 문의 2개 | 원천을 **중복 제거한 뒤** 고정 시드(20261209)로 시험용·개발용·과거 문의 저장소를 겹치지 않게 나눔. 묶음 ID·심은 흔적 값도 개발용과 다름 |
+| 한국어 시험용 (`data/handmade/golden/`) | 67건 | 10건 | 에이전트 개발에 참여하지 않은 쪽(별도 LLM)이 템플릿·변형 목록을 따로 작성 → 생성기 | 흔적 값이 개발용과 겹치지 않음(0개), 개발용에 없는 변형 21종. 생성기는 변형을 코드에 두지 않고 세트별 파일에서만 읽음 |
+| (참고) 영어 개발용 / 한국어 개발용 | 97 / 67건 | 23 / 10건 | 위와 같은 방식 | — |
+
+- 에이전트 개발 도구(Claude Code, Codex)는 설정(`.claude/settings.json`의 `permissions.deny`, `AGENTS.md`)으로 시험용 폴더를 읽지 못합니다. 통계 검증 기준선, 정책 재확인 세트, 정규화 규칙의 변형 패턴은 모두 개발용으로만 만들었습니다.
+- 한국어 시험용은 작성 과정에서 내용이 개발 세션에 한 번 노출됐습니다. 그 뒤 규칙·프롬프트 수정은 개발용 근거로만 했고 `DECISION_LOG.md`에 남겼습니다(13절). 영어 시험용은 노출되지 않았습니다.
+- 실패 사례는 `scripts/eval/eval_clusters.py --failures`로 건 ID·정답·결과·실패 종류만 뽑고, 원인은 사람이 본문을 보고 정리합니다.
 
 **평가 데이터 범위**
 
@@ -441,7 +453,26 @@ ITIL 4의 장애·요청·문제 구분에 업계 운영 관행(어뷰징, 결�
 
 - 우선순위는 규칙으로만 정하므로 평가 항목에서 뺍니다 (13절 한계 참고).
 
-결과: _평가 후 업데이트 예정_
+**결과 (시험용 세트)**: _12/12 기능 동결 뒤 첫 실행 결과로 채웁니다._
+
+**개발용 참고치 (대표 결과 아님)**
+
+개발 중 규칙·프롬프트를 고칠 때 본 데이터로 잰 값입니다. 한국어 개발용은 우리가 쓴 템플릿이고, 통계 검증 기준선도 이 실행 결과로 만들었으므로 실제보다 좋게 나옵니다. "심은 묶음"은 정답 묶음이 없는 원천 배경 문의끼리 묶은 쌍을 뺀 값입니다(배경 문의에는 거의 같은 질문이 많지만 정답은 모두 "단독"). 전체 표: `logs/eval/dev_compare.md`, `logs/eval/handmade-dev_compare.md`.
+
+| 지표 | 영어 97건: 규칙 모드 | 영어: Gemini | 한국어 67건: 규칙 모드 | 한국어: Gemini |
+|---|---|---|---|---|
+| 심은 묶음 정밀도 / 재현율 | 1.00 / 0.45 | 1.00 / 0.96 | 1.00 / 0.27 | 1.00 / 0.75 |
+| 장애 / 캠페인 / 반복 문의 재현율 | 0.47 / 1.00 / 0.06 | 1.00 / 1.00 / 0.75 | 0.29 / 0.29 / 0.13 | 0.60 / 1.00 / 1.00 |
+| 분류 정확도 | 0.63 | 0.94 | 0.69 | 0.99 |
+| 결제 건 묶음 유출 | 0 / 5 | 0 / 5 | 0 / 7 | 0 / 7 |
+| 보안 건 보안 경로 | 2 / 2 | 2 / 2 | 2 / 4 | 4 / 4 |
+| 미신고 글 찾기 | 9 / 9 | 9 / 9 | 8 / 10 | 10 / 10 |
+| 정상 문의 스팸 오탐률 | 0.08 | 0.00 | 0.00 | 0.00 |
+| 사람이 내릴 결정 수 (건수 대비) | 80 / 97 | 62 / 97 | 52 / 67 | 42 / 67 |
+
+- 규칙 모드(키워드·정확 일치 기준선)는 한국어 변형 표현(`ㅋr톡` 등)을 못 알아봐 캠페인 재현율이 0.29에 그칩니다. AI 판단이 필요한 구간입니다.
+- 통계 검증(Gate 2)은 개발용에서 오류를 새로 잡지 못했고, 맞게 분류된 정상 문의 일부(영어 4건, 한국어 3건)를 검토 큐로 보냈습니다(자동 처리 비율 0.98 → 0.93). AI 스팸 점수가 0.0·0.1처럼 거칠게 나와 생기는 현상이며, 실제 효과는 시험용 세트에서 켬·끔을 함께 재서 판단합니다.
+- 한국어 장애 묶음 재현율(0.60)이 가장 약합니다. 기존 묶음과 비교할 때 AI가 묶음의 첫 건만 보고, 증상이 다르면(무한 로딩 vs 오류 코드와 함께 튕김) 다른 장애로 판단했습니다. 묶음 안에 같은 문장의 글이 이미 있어도 못 본 경우가 있습니다.
 
 ---
 
@@ -516,6 +547,16 @@ triage-agent/
 
 ## 11. 실행 방법
 
+**검토 화면만 바로 보기 (API 키·원천 데이터 불필요)**: 저장소에 든 시연용 실행 결과(`logs/samples/`, 마스킹된 값만)를 엽니다.
+
+```bash
+pip install -r requirements.txt
+python -m app.server            # → http://127.0.0.1:8000, 한국어 개발용 Gemini 실행 결과(캠페인 묶음 포함)
+#   화면 위쪽에서 samples/demo-en-gemini.json(영어 개발용)으로 바꿀 수 있음. --reset: 검토 기록 초기화
+```
+
+**처음부터 돌리기**
+
 ```bash
 python -m venv .venv && .venv/Scripts/activate   # macOS·Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -539,7 +580,12 @@ python -m scripts.eval.build_calibration --runs logs/runs/dev-gemini.json logs/r
 python -m app.server --run logs/runs/dev-gemini.json            # 검토 기록은 tracker/triage.db (git 제외)
 #   --reset: 이 실행 결과의 검토 기록을 지우고 처음 상태로. 화면 위쪽에서 다른 실행 결과로 바꿀 수 있음
 
-python -m scripts.eval.eval_clusters --run logs/runs/dev-gemini.json --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl
+# 평가 (지표 숫자만 출력). --failures: 실패 사례 목록(건 ID·정답·결과·실패 종류, 본문 없음)
+python -m scripts.eval.eval_clusters --run logs/runs/dev-gemini.json --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl \
+    --failures logs/eval/dev-gemini_failures.md
+# 실행 비교표 (규칙 모드 / Gemini 통계 검증 끔 / 켬)
+python -m scripts.eval.compare_runs --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl \
+    --runs logs/runs/dev-rule.json logs/runs/dev-off-gemini.json logs/runs/dev-gemini.json --out logs/eval/dev_compare.md
 
 # 정책을 고치기 전: 정책 변경 재확인 (6절). 반영 보류·검토 필요면 사람 확인 전까지 docs/spam_policy.md를 바꾸지 않음
 python -m scripts.eval.policy_recheck --baseline docs/spam_policy.md --candidate data/recheck/policy_overbroad.md   # 시연용 과한 정책
