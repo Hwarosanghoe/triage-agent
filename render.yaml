@@ -1,0 +1,18 @@
+# Render 배포 설정: 묶음 검토 화면(app/server.py)을 공개 주소로 띄웁니다.
+# - API 키가 필요 없습니다. 저장소에 든 시연용 실행 결과(logs/samples/)를 보여 주고,
+#   "직접 넣어 보기"는 규칙 모드(AI 없음)와 서버를 켤 때 만드는 임시 가명 키로 돌립니다.
+# - GEMINI_API_KEY, PSEUDONYM_KEY는 여기에 넣지 않습니다.
+# - 무료 등급은 한동안 접속이 없으면 잠들고, 다시 켜질 때 검토 기록(SQLite)이 처음 상태로 돌아갑니다.
+services:
+  - type: web
+    name: triage-agent-review
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.server --reset
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PYTHON_VERSION
+        value: 3.11.9
