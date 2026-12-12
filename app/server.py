@@ -90,7 +90,7 @@ def brief(state: dict) -> str:
     routes = Counter(t["route"] for t in singles)
     pending = [c for c in clusters if c["status"] == "pending"] + [t for t in singles if t["status"] == "pending"]
     order = {"high": 0, "medium": 1, "low": 2}
-    lines = [f"아침 묶음 브리핑 · {meta.get('name')} ({meta.get('mode')} 모드, 정책 버전 {meta.get('policy_version', '-')})", "",
+    lines = [f"아침 묶음 브리핑 (정책 버전 {meta.get('policy_version', '-')})", "",
              f"밤사이 들어온 {len(tickets)}건 → 묶음 {len(clusters)}개 + 개별 {len(singles)}건", ""]
     for c in sorted(clusters, key=lambda c: (order.get(c["priority"], 3), -c["size"])):
         extra = f" (+ 미신고 {len(c['unreported'])}건)" if c["unreported"] else ""

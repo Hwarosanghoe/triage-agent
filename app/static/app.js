@@ -11,6 +11,10 @@ const priorityRank = { high: 0, medium: 1, low: 2 };
 const typeClass = { incident: 'incident', abuse_campaign: 'campaign', repeat: 'repeat' };
 const routeOrder = ['security_review', 'single_review', 'review_queue', 'alone'];
 const routeGroup = { security_review: '보안 확인', single_review: '결제·계정 개별 검토', review_queue: '검토 큐', alone: '단독 건' };
+// 실행 결과 파일 이름 대신 화면에 보일 이름
+const RUN_LABELS = { 'samples/demo-ko-gemini.json': '한국어 시연 데이터', 'samples/demo-en-gemini.json': '영어 시연 데이터' };
+const NAME_LABELS = { 'handmade-dev': '한국어 시연 데이터', dev: '영어 시연 데이터' };
+const runLabel = file => RUN_LABELS[file] ?? file;
 const filters = { pending: '승인 대기', all: '전체', clusters: '묶음', security_review: '보안', single_review: '결제·계정', review_queue: '검토 큐', done: '처리됨' };
 
 let data;
@@ -55,7 +59,7 @@ function items() {
 
 function render() {
   const meta = data.meta;
-  $('run-context').textContent = meta.name + ' · ' + meta.mode + ' 모드';
+  $('run-context').textContent = (NAME_LABELS[meta.name] ?? meta.name) + ' · ' + data.tickets.length + '건';
   const gate = { on: '통계 검증 켬', off: '통계 검증 끔', no_calibration: '통계 검증 기준선 없음(건너뜀)' }[meta.conformal?.status] ?? '통계 검증 기록 없음';
   $('policy-footer').textContent = '정책 버전 ' + (meta.policy_version ?? '기록 없음') + ' · ' + gate + ' · 실행 ' + data.run;
   const pending = data.clusters.filter(c => c.status === 'pending').length + singles().filter(t => t.status === 'pending').length;
@@ -352,7 +356,7 @@ $('load-button').addEventListener('click', async () => {
     drafts.clear();
     selected = undefined;
     render();
-    notice(file + ' 실행 결과를 불러왔습니다. 이전에 검토한 기록이 있으면 이어집니다.');
+    notice(runLabel(file) + '를 불러왔습니다. 이전에 검토한 기록이 있으면 이어집니다.');
   } catch (error) {
     notice(error.message, true);
   }
@@ -462,7 +466,7 @@ function renderTry(result) {
   }).join('');
   $('try-result').innerHTML = '<h3>결과</h3>' + (clusters ? '<p class="muted">묶음</p>' + clusters : '<p class="muted">묶음 없음 (같은 원인으로 볼 글이 없음)</p>') +
     '<p class="muted">건별</p>' + rows +
-    '<p class="muted small-note">규칙 모드라 표현이 많이 다른 같은 장애는 못 묶을 수 있습니다. 본 실행(Gemini)은 이 자리를 AI가 판단하고, 그 결과가 검토 화면의 기록입니다.</p>';
+    '<p class="muted small-note">규칙 모드라 표현이 많이 다른 같은 장애는 못 묶을 수 있습니다. 검토 화면의 결과는 이 자리를 AI가 판단한 것입니다.</p>';
 }
 $('try-button').addEventListener('click', openTry);
 document.querySelector('.try-presets').addEventListener('click', event => {
@@ -492,7 +496,7 @@ $('try-run').addEventListener('click', async () => {
 try {
   data = await api('state');
   const runs = await api('runs');
-  $('run-select').innerHTML = runs.files.map(f => '<option' + (f === runs.current ? ' selected' : '') + '>' + escape(f) + '</option>').join('');
+  $('run-select').innerHTML = runs.files.map(f => '<option value="' + escape(f) + '"' + (f === runs.current ? ' selected' : '') + '>' + escape(runLabel(f)) + '</option>').join('');
   render();
   if (!localStorage.getItem(GUIDE_SEEN)) showGuide(true);
 } catch (error) {
