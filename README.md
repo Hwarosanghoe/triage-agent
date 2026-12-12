@@ -323,7 +323,7 @@ ITIL 4의 장애·요청·문제 구분에 업계 운영 관행(어뷰징, 결�
 
 ## 7. 데이터
 
-> 🚧 **진행 중**: 원천 데이터는 데이터 담당이 정리해 [`Hwarosanghoe/report_data`](https://github.com/Hwarosanghoe/report_data)에 올렸습니다. 이 저장소의 **어댑터 스크립트**(`python -m scripts.data.build`)가 그 데이터를 읽어 평가·개발용 복사본을 만듭니다. 건수와 해시는 [`data/manifest.json`](data/manifest.json)에 남습니다. 시험지는 아직 `golden-v1`으로 잠그지 않았습니다(피싱 후보 확인 뒤 잠금).
+> 🚧 **진행 중**: 원천 데이터는 데이터 담당이 정리해 [`Hwarosanghoe/report_data`](https://github.com/Hwarosanghoe/report_data)에 올렸습니다. 이 저장소의 **어댑터 스크립트**(`python -m scripts.data.build`)가 그 데이터를 읽어 평가·개발용 복사본을 만듭니다. 건수와 해시는 [`data/manifest.json`](data/manifest.json)에 남습니다. 시험지는 기능 동결 태그 `freeze-1211`(12/11)로 잠갔습니다. 피싱 후보 32건은 사람 확인 없이 정답을 정할 수 없어 재료에서 뺀 채로 잠갔습니다(`DECISION_LOG.md`).
 
 **원천 데이터 (데이터 저장소)**
 
@@ -352,7 +352,7 @@ ITIL 4의 장애·요청·문제 구분에 업계 운영 관행(어뷰징, 결�
 | 5. 헷갈리는 사례 | 공식 이벤트 코드를 쓴 정상 문의, 흔적 없는 단발 스팸 |
 | 6. 정답 보정 | 원천 정답의 오류는 `data/label_overrides.json`에 이유와 함께 기록 (예: `TCK-NORM-001`은 심은 로그인 장애와 같은 내용인데 묶음 없음으로 표시됨) |
 
-- 시드를 고정해 매번 같은 결과를 만들고, 확정되면 `golden-v1` 태그로 잠급니다.
+- 시드를 고정해 매번 같은 결과를 만들고, 기능 동결 태그 `freeze-1211`로 잠갔습니다.
 - 정규화 규칙에 쓸 변형 패턴은 **개발용 스팸에서만** 뽑습니다. 시험지 스팸에서 뽑으면 시험지에 맞춘 규칙이 됩니다.
 - 피싱 후보(키워드로 찾은 36건)는 사람이 하나씩 확인해 정답을 정하고, 부족하면 직접 작성한 사례로 보충합니다.
 
@@ -382,7 +382,7 @@ ITIL 4의 장애·요청·문제 구분에 업계 운영 관행(어뷰징, 결�
 - 각 캠페인은 일부를 처리 큐(신고됨)에, 나머지를 게시글 풀(미신고)에 나눠 넣습니다.
 - 언어: 분류 평가는 영어 원천 데이터로, 묶기·변형·미신고 평가는 한국어 직접 작성 세트로 합니다(8절). 발표 데모도 한국어 세트를 씁니다. 유사도 검색에는 **영어와 한국어를 함께 다루는 다국어 임베딩 모델**(`gemini-embedding-001`)을 씁니다.
 - 단발 스팸(흔적 없음)과 공식 이벤트 코드를 쓴 정상 문의를 섞어, 억지로 묶지 않는지 확인합니다.
-- 골든셋은 확정 후 `golden-v1` 태그로 잠그고, 개발·프롬프트 튜닝에 쓰지 않습니다.
+- 골든셋은 기능 동결 태그 `freeze-1211`로 잠갔고, 개발·프롬프트 튜닝에 쓰지 않습니다.
 
 **저장용 형식 (초안, 가공 과정에서 바뀔 수 있음)**
 
@@ -586,6 +586,12 @@ python -m scripts.eval.eval_clusters --run logs/runs/dev-gemini.json --truth dat
 # 실행 비교표 (규칙 모드 / Gemini 통계 검증 끔 / 켬)
 python -m scripts.eval.compare_runs --truth data/dev/tickets.jsonl --pool data/dev/posts.jsonl \
     --runs logs/runs/dev-rule.json logs/runs/dev-off-gemini.json logs/runs/dev-gemini.json --out logs/eval/dev_compare.md
+
+# 시험용 세트 (기능 동결 뒤에만). 동결 태그 이후 agent/·정책·기준선이 바뀌었으면 실행하지 않음. 화면에는 지표 숫자만
+python -m scripts.eval.run_golden --set en --mode gemini --after-freeze                  # 영어 시험지, 통계 검증 켬
+python -m scripts.eval.run_golden --set en --mode gemini --after-freeze --no-conformal   # 통계 검증 끔 (비교)
+python -m scripts.eval.run_golden --set ko --mode gemini --after-freeze                  # 한국어 시험용
+#   → logs/runs/golden-*.json (git 제외), logs/eval/golden-*_failures.md (건 ID·정답·결과·실패 종류, 본문 없음)
 
 # 정책을 고치기 전: 정책 변경 재확인 (6절). 반영 보류·검토 필요면 사람 확인 전까지 docs/spam_policy.md를 바꾸지 않음
 python -m scripts.eval.policy_recheck --baseline docs/spam_policy.md --candidate data/recheck/policy_overbroad.md   # 시연용 과한 정책
