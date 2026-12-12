@@ -1,0 +1,109 @@
+{
+  "set": "en",
+  "mode": "gemini",
+  "conformal": "off",
+  "tickets": 150,
+  "posts": 33,
+  "ai_calls": 45,
+  "policy_version": "26e67d7f04aa",
+  "freeze_tag": "freeze-1211",
+  "run": "logs/runs/golden-en-off-gemini.json",
+  "metrics": {
+    "cluster_pairs": {
+      "precision": 0.535,
+      "recall": 0.885,
+      "f1": 0.667,
+      "pred_pairs": 202,
+      "true_pairs": 122
+    },
+    "cluster_pairs_by_type": {
+      "incident": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "pred_pairs": 87,
+        "true_pairs": 87
+      },
+      "abuse_campaign": {
+        "precision": 1.0,
+        "recall": 0.643,
+        "f1": 0.783,
+        "pred_pairs": 9,
+        "true_pairs": 14
+      },
+      "repeat": {
+        "precision": 1.0,
+        "recall": 0.571,
+        "f1": 0.727,
+        "pred_pairs": 12,
+        "true_pairs": 21
+      }
+    },
+    "cluster_pairs_planted": {
+      "precision": 1.0,
+      "recall": 0.885,
+      "f1": 0.939,
+      "pred_pairs": 108,
+      "true_pairs": 122,
+      "background_pairs_excluded": 94
+    },
+    "category_accuracy": 0.907,
+    "category_confusion": {
+      "billing->request": 5,
+      "incident->request": 8,
+      "request->spam": 1
+    },
+    "billing_leak": {
+      "billing": 15,
+      "clustered": 2
+    },
+    "security_recall": {
+      "security": 3,
+      "security_review": 3
+    },
+    "related_link": {
+      "related": 2,
+      "linked_correctly": 2
+    },
+    "unreported": {
+      "true": 12,
+      "found_correct": 10,
+      "found_wrong": 0,
+      "recall": 0.833
+    },
+    "sensitive_leak": {
+      "values": 0,
+      "leaked": 0
+    },
+    "spam_gate": {
+      "total": 132,
+      "TP": 18,
+      "FP": 1,
+      "TN": 112,
+      "FN": 0,
+      "review": 1,
+      "security": 0,
+      "precision": 0.947,
+      "recall": 1.0,
+      "FPR": 0.009,
+      "coverage": 0.992,
+      "selective_risk": 0.008
+    },
+    "decisions": {
+      "tickets": 150,
+      "clusters": 17,
+      "singles": 75
+    }
+  },
+  "failures": {
+    "file": "C:/Users/Watchiiee/Desktop/코딩/해커톤/화로상회/logs/eval/golden-en-off-gemini_failures.md",
+    "count": 22,
+    "by_kind": {
+      "분류 오류": 14,
+      "결제 유출": 2,
+      "못 묶음": 3,
+      "검토 큐로 기권": 1,
+      "미신고 누락": 2
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "set": "ko",
+  "mode": "rule",
+  "conformal": "no_calibration",
+  "tickets": 67,
+  "posts": 10,
+  "ai_calls": 0,
+  "policy_version": "26e67d7f04aa",
+  "freeze_tag": "freeze-1211",
+  "run": "logs/runs/golden-ko-rule.json",
+  "metrics": {
+    "cluster_pairs": {
+      "precision": 0.929,
+      "recall": 0.125,
+      "f1": 0.22,
+      "pred_pairs": 14,
+      "true_pairs": 104
+    },
+    "cluster_pairs_by_type": {
+      "incident": {
+        "precision": 1.0,
+        "recall": 0.108,
+        "f1": 0.194,
+        "pred_pairs": 7,
+        "true_pairs": 65
+      },
+      "abuse_campaign": {
+        "precision": 1.0,
+        "recall": 0.125,
+        "f1": 0.222,
+        "pred_pairs": 3,
+        "true_pairs": 24
+      },
+      "repeat": {
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.333,
+        "pred_pairs": 3,
+        "true_pairs": 15
+      }
+    },
+    "cluster_pairs_planted": {
+      "precision": 1.0,
+      "recall": 0.125,
+      "f1": 0.222,
+      "pred_pairs": 13,
+      "true_pairs": 104,
+      "background_pairs_excluded": 1
+    },
+    "category_accuracy": 0.403,
+    "category_confusion": {
+      "billing->request": 2,
+      "incident->request": 14,
+      "security->billing": 2,
+      "security->request": 2,
+      "spam->request": 20
+    },
+    "billing_leak": {
+      "billing": 6,
+      "clustered": 0
+    },
+    "security_recall": {
+      "security": 4,
+      "security_review": 0
+    },
+    "related_link": {
+      "related": 1,
+      "linked_correctly": 0
+    },
+    "unreported": {
+      "true": 10,
+      "found_correct": 0,
+      "found_wrong": 0,
+      "recall": 0.0
+    },
+    "sensitive_leak": {
+      "values": 14,
+      "leaked": 3
+    },
+    "spam_gate": {
+      "total": 57,
+      "TP": 0,
+      "FP": 0,
+      "TN": 37,
+      "FN": 20,
+      "review": 0,
+      "security": 0,
+      "precision": null,
+      "recall": 0.0,
+      "FPR": 0.0,
+      "coverage": 1.0,
+      "selective_risk": 0.351
+    },
+    "decisions": {
+      "tickets": 67,
+      "clusters": 14,
+      "singles": 39
+    }
+  },
+  "failures": {
+    "file": "C:/Users/Watchiiee/Desktop/코딩/해커톤/화로상회/logs/eval/golden-ko-rule_failures.md",
+    "count": 76,
+    "by_kind": {
+      "분류 오류": 40,
+      "못 묶음": 22,
+      "보안 누락": 4,
+      "미신고 누락": 10
+    }
+  }
+}

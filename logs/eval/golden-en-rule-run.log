@@ -1,0 +1,112 @@
+{
+  "set": "en",
+  "mode": "rule",
+  "conformal": "no_calibration",
+  "tickets": 150,
+  "posts": 33,
+  "ai_calls": 0,
+  "policy_version": "26e67d7f04aa",
+  "freeze_tag": "freeze-1211",
+  "run": "logs/runs/golden-en-rule.json",
+  "metrics": {
+    "cluster_pairs": {
+      "precision": 0.988,
+      "recall": 0.648,
+      "f1": 0.782,
+      "pred_pairs": 80,
+      "true_pairs": 122
+    },
+    "cluster_pairs_by_type": {
+      "incident": {
+        "precision": 1.0,
+        "recall": 0.816,
+        "f1": 0.899,
+        "pred_pairs": 71,
+        "true_pairs": 87
+      },
+      "abuse_campaign": {
+        "precision": 1.0,
+        "recall": 0.286,
+        "f1": 0.444,
+        "pred_pairs": 4,
+        "true_pairs": 14
+      },
+      "repeat": {
+        "precision": 1.0,
+        "recall": 0.19,
+        "f1": 0.32,
+        "pred_pairs": 4,
+        "true_pairs": 21
+      }
+    },
+    "cluster_pairs_planted": {
+      "precision": 1.0,
+      "recall": 0.648,
+      "f1": 0.786,
+      "pred_pairs": 79,
+      "true_pairs": 122,
+      "background_pairs_excluded": 1
+    },
+    "category_accuracy": 0.6,
+    "category_confusion": {
+      "billing->request": 4,
+      "incident->request": 35,
+      "incident->spam": 6,
+      "request->incident": 3,
+      "request->spam": 3,
+      "spam->billing": 1,
+      "spam->incident": 1,
+      "spam->request": 7
+    },
+    "billing_leak": {
+      "billing": 15,
+      "clustered": 0
+    },
+    "security_recall": {
+      "security": 3,
+      "security_review": 3
+    },
+    "related_link": {
+      "related": 2,
+      "linked_correctly": 2
+    },
+    "unreported": {
+      "true": 12,
+      "found_correct": 10,
+      "found_wrong": 0,
+      "recall": 0.833
+    },
+    "sensitive_leak": {
+      "values": 0,
+      "leaked": 0
+    },
+    "spam_gate": {
+      "total": 132,
+      "TP": 9,
+      "FP": 9,
+      "TN": 105,
+      "FN": 9,
+      "review": 0,
+      "security": 0,
+      "precision": 0.5,
+      "recall": 0.5,
+      "FPR": 0.079,
+      "coverage": 1.0,
+      "selective_risk": 0.136
+    },
+    "decisions": {
+      "tickets": 150,
+      "clusters": 8,
+      "singles": 119
+    }
+  },
+  "failures": {
+    "file": "C:/Users/Watchiiee/Desktop/코딩/해커톤/화로상회/logs/eval/golden-en-rule_failures.md",
+    "count": 71,
+    "by_kind": {
+      "분류 오류": 60,
+      "못 묶음": 9,
+      "미신고 누락": 2
+    }
+  }
+}
