@@ -2,8 +2,12 @@
 
     python -m app.server                                       # 저장소에 든 시연용 결과(logs/samples/)로 바로 열기
     python -m app.server --run logs/runs/handmade-dev-gemini.json [--port 8000] [--reset]
+    HOST=0.0.0.0 PORT=10000 python -m app.server               # 배포(Render 등): 환경 변수로 주소·포트
 
 - API 키 없이 돌아갑니다. AI를 부르지 않고, 이미 만든 실행 결과 JSON만 읽습니다.
+- "직접 넣어 보기"(/api/try)는 입력한 글을 같은 파이프라인에 **규칙 모드**로 돌립니다(AI 없음).
+  가명 키는 서버를 켤 때마다 새로 만드는 임시 키를 씁니다. 우리 .env의 PSEUDONYM_KEY는 쓰지 않습니다.
+  입력 원문은 저장·로그하지 않고, 응답에는 마스킹·가명 처리된 결과만 담습니다.
 
 - 에이전트 실행 결과를 tracker(SQLite)에 불러와, 묶음 단위로 검토·승인·되돌리기 합니다.
 - 승인 규칙은 tracker가 검사합니다. 화면은 결과를 보여 주기만 합니다.
@@ -15,9 +19,12 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import re
+import secrets
 import threading
 from collections import Counter
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -33,6 +40,8 @@ SAMPLES = ROOT / "logs" / "samples"      # 저장소에 넣은 시연용 실행 
 RUN_DIRS = {"samples": SAMPLES, "runs": RUNS}
 DEFAULT_RUN = SAMPLES / "demo-ko-gemini.json"
 MAX_BODY = 64 * 1024
+TRY_MAX_TICKETS = 6        # 직접 넣어 보기: 한 번에 넣을 수 있는 글 수
+TRY_MAX_CHARS = 1500       # 직접 넣어 보기: 글 하나(제목+본문) 최대 글자 수
 
 TYPE_KO = {"incident": "장애 묶음", "abuse_campaign": "어뷰징 캠페인 묶음", "repeat": "반복 문의 묶음"}
 CATEGORY_KO = {"incident": "장애·버그", "request": "일반 문의·요청", "spam": "스팸·어뷰징",
@@ -96,11 +105,48 @@ def brief(state: dict) -> str:
     return "\n".join(lines)
 
 
+def try_tickets(items: list, key: str) -> dict:
+    """직접 넣어 보기: 입력한 글 몇 건을 규칙 모드(AI 없음)로 파이프라인에 돌려, 마스킹된 결과만 돌려줍니다."""
+    if not isinstance(items, list) or not items:
+        raise ReviewError("글을 한 건 이상 넣어 주세요.")
+    if len(items) > TRY_MAX_TICKETS:
+        raise ReviewError(f"한 번에 {TRY_MAX_TICKETS}건까지 넣을 수 있습니다.")
+    start = datetime.now(timezone.utc).replace(microsecond=0)
+    tickets = []
+    for i, item in enumerate(items):
+        item = item if isinstance(item, dict) else {}
+        subject, body = str(item.get("subject") or "").strip(), str(item.get("body") or "").strip()
+        if not subject and not body:
+            continue
+        if len(subject) + len(body) > TRY_MAX_CHARS:
+            raise ReviewError(f"글 하나는 제목과 본문을 합쳐 {TRY_MAX_CHARS}자까지 넣을 수 있습니다.")
+        tickets.append({"ticket_id": f"TRY-{len(tickets) + 1:02d}", "channel": "queue", "subject": subject,
+                        "body": body, "created_at": (start + timedelta(minutes=5 * i)).isoformat().replace("+00:00", "Z")})
+    if not tickets:
+        raise ReviewError("제목이나 본문을 입력해 주세요.")
+    from agent.judges import RuleJudge       # langgraph는 이 기능에서만 필요하므로 여기서 불러옵니다
+    from agent.run import run_batch, to_json
+    batch = run_batch(tickets, [], key, RuleJudge())
+    result = to_json(batch, {"name": "직접 넣어 보기", "mode": "rule"})
+    keep = ("ticket_id", "subject", "body", "markers", "category", "policy_clause", "classify_reason", "route",
+            "reasons", "cluster_id", "priority", "queue", "action", "approval", "billing", "security_rule",
+            "billing_rule", "injection", "masked", "related_cluster_id")
+    view = []
+    for t in result["tickets"]:
+        t = view_ticket({k: t[k] for k in keep if k in t})
+        view.append(t)
+    clusters = [{k: c[k] for k in ("id", "type", "members", "priority", "action", "approval")} |
+                {"type_ko": TYPE_KO.get(c["type"], c["type"]), "evidence": _view_evidence(c["evidence"])}
+                for c in result["clusters"]]
+    return {"tickets": view, "clusters": clusters}
+
+
 class App:
     def __init__(self, tracker: Tracker, run: str):
         self.tracker = tracker
         self.run = run
         self.lock = threading.Lock()  # SQLite 연결 하나를 여러 요청 스레드가 나눠 쓰므로 한 번에 하나씩
+        self.try_key = secrets.token_hex(32)  # 직접 넣어 보기 전용 임시 가명 키 (서버를 켤 때마다 새로)
 
     def handle(self, method: str, path: str, payload: dict) -> tuple[int, dict]:
         with self.lock:
@@ -125,6 +171,15 @@ class App:
                 raise ReviewError("logs/samples/ 또는 logs/runs/ 안의 실행 결과 파일만 불러올 수 있습니다.")
             self.run = t.load_run(RUN_DIRS[match[1]] / match[2], reset=bool(payload.get("reset")))
             return 200, view_state(t.state(self.run))
+        if method == "POST" and path == "/api/reset":
+            # 지금 보고 있는 실행 결과의 검토 기록을 지우고 처음 상태로 되돌립니다(체험용).
+            source = next((r["source"] for r in t.runs() if r["id"] == run), None)
+            if not source:
+                raise ReviewError("지금 불러온 실행 결과를 찾을 수 없습니다.")
+            self.run = t.load_run(Path(source), reset=True)
+            return 200, view_state(t.state(self.run))
+        if method == "POST" and path == "/api/try":
+            return 200, try_tickets(payload.get("tickets"), self.try_key)
         if method == "POST" and path == "/api/open":
             t.open_item(run, str(payload.get("cluster")), str(payload.get("item")))
             return 200, {"cluster": view_cluster(t.cluster(run, str(payload.get("cluster"))))}
@@ -177,6 +232,9 @@ def make_handler(app: App):
                 status, data = app.handle(method, self.path.split("?")[0], payload)
             except ReviewError as e:
                 status, data = 400, {"error": str(e)}
+            except Exception as e:  # 예상 못 한 오류: 입력 내용은 남기지 않고 종류만 알립니다
+                print(f"오류 {type(e).__name__} ({self.path.split('?')[0]})")
+                status, data = 500, {"error": "처리 중 오류가 났습니다. 다른 입력으로 다시 시도해 주세요."}
             self._json(status, data)
 
         def do_GET(self) -> None:
@@ -203,8 +261,8 @@ def main() -> None:
     parser.add_argument("--run", type=Path, default=DEFAULT_RUN,
                         help="에이전트 실행 결과 JSON (기본: 저장소에 든 시연용 logs/samples/demo-ko-gemini.json)")
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     parser.add_argument("--reset", action="store_true", help="이 실행 결과의 검토 기록을 지우고 처음 상태로")
     args = parser.parse_args()
     tracker = Tracker(args.db)
