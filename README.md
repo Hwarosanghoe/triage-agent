@@ -634,6 +634,11 @@ python -m scripts.eval.run_golden --set en --mode gemini --after-freeze --no-con
 python -m scripts.eval.run_golden --set ko --mode gemini --after-freeze                  # 한국어 시험용
 #   → logs/runs/golden-*.json (git 제외), logs/eval/golden-*_failures.md (건 ID·정답·결과·실패 종류, 본문 없음)
 
+# 보고서 그래프 4종 + 산출 근거 요약. 평가 결과 파일만 읽고 데이터 파일은 읽지 않음 (pip install -r requirements-dev.txt)
+python -m scripts.eval.report_charts --on logs/eval/golden-en-run.log --off logs/eval/golden-en-off-run.log \
+    --rule logs/eval/golden-en-rule-run.log --label "영어 시험용 150건" --minutes-per-decision 3 --out docs/report
+#   → docs/report/1_spam_accuracy.png, 2_gate2_on_off.png, 3_vs_keyword.png, 4_decisions_time.png, summary.md
+
 # 정책을 고치기 전: 정책 변경 재확인 (6절). 반영 보류·검토 필요면 사람 확인 전까지 docs/spam_policy.md를 바꾸지 않음
 python -m scripts.eval.policy_recheck --baseline docs/spam_policy.md --candidate data/recheck/policy_overbroad.md   # 시연용 과한 정책
 #   → logs/policy_recheck/<날짜>_<정책 버전>.md

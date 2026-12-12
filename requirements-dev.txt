@@ -1,0 +1,3 @@
+# 보고서 그래프용 (배포 서버에는 필요 없음)
+-r requirements.txt
+matplotlib
